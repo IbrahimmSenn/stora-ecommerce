@@ -24,11 +24,7 @@ A full-stack e-commerce platform built with Go, PostgreSQL, RabbitMQ, and Docker
 > in CI rather than left running. Everything below runs locally in one command.
 
 <details>
-<summary><b>More screenshots</b> — dark theme, product detail, cart, checkout</summary>
-
-**Dark theme**
-
-![Storefront in dark theme](docs/screenshots/home-dark.webp)
+<summary><b>More screenshots</b> — product detail, cart, checkout</summary>
 
 **Product detail** — image variants, rating summary, related products, reviews with helpful voting
 
