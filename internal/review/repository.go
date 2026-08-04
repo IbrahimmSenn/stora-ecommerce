@@ -80,8 +80,10 @@ func (r *postgresRepository) ListByProduct(ctx context.Context, params ListParam
 
 	offset := (params.Page - 1) * params.PageSize
 
-	// viewerID is passed as $4 for the voted-by-me / mine flags; a nil viewer
-	// resolves the comparisons to false.
+	// viewerID is passed as $4 for the voted-by-me / mine flags. A nil viewer
+	// becomes SQL NULL, so the equality below needs COALESCE: `col = NULL` is
+	// NULL, not false, and NULL will not scan into a plain bool. EXISTS is
+	// immune — it always yields true/false.
 	var viewer interface{}
 	if params.ViewerID != nil {
 		viewer = *params.ViewerID
@@ -92,7 +94,7 @@ func (r *postgresRepository) ListByProduct(ctx context.Context, params ListParam
 			rv.id, rv.rating, rv.comment, rv.created_at,
 			(SELECT COUNT(*) FROM review_votes v WHERE v.review_id = rv.id) AS helpful_count,
 			EXISTS (SELECT 1 FROM review_votes v WHERE v.review_id = rv.id AND v.user_id = $4) AS voted_by_me,
-			(rv.user_id = $4) AS mine_to_edit
+			COALESCE(rv.user_id = $4, false) AS mine_to_edit
 		FROM reviews rv
 		WHERE rv.product_id = $1 AND rv.status = '%s'
 		ORDER BY %s

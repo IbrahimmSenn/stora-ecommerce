@@ -4,10 +4,12 @@ package review
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
+	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
@@ -21,6 +23,18 @@ type Handler struct {
 
 func NewHandler(service Service) *Handler {
 	return &Handler{service: service}
+}
+
+// serverError records the underlying cause before returning the generic 500
+// body. request_id matches the access-log record for the same request, so a
+// 500 in Loki can be traced to the error that caused it.
+func serverError(w http.ResponseWriter, r *http.Request, op string, err error) {
+	slog.ErrorContext(r.Context(), "review request failed",
+		"op", op,
+		"request_id", chimw.GetReqID(r.Context()),
+		"error", err,
+	)
+	response.Error(w, http.StatusInternalServerError, "internal server error")
 }
 
 func viewerID(r *http.Request) *uuid.UUID {
@@ -59,7 +73,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 			response.Error(w, http.StatusNotFound, "product not found")
 			return
 		}
-		response.Error(w, http.StatusInternalServerError, "internal server error")
+		serverError(w, r, "list reviews", err)
 		return
 	}
 	response.JSON(w, http.StatusOK, result)
@@ -97,7 +111,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, ErrProductNotFound):
 			response.Error(w, http.StatusNotFound, "product not found")
 		default:
-			response.Error(w, http.StatusInternalServerError, "internal server error")
+			serverError(w, r, "create review", err)
 		}
 		return
 	}
@@ -119,7 +133,7 @@ func (h *Handler) Eligibility(w http.ResponseWriter, r *http.Request) {
 			response.Error(w, http.StatusNotFound, "product not found")
 			return
 		}
-		response.Error(w, http.StatusInternalServerError, "internal server error")
+		serverError(w, r, "review eligibility", err)
 		return
 	}
 	response.JSON(w, http.StatusOK, e)
@@ -148,7 +162,7 @@ func (h *Handler) setVote(w http.ResponseWriter, r *http.Request, helpful bool) 
 			response.Error(w, http.StatusNotFound, "review not found")
 			return
 		}
-		response.Error(w, http.StatusInternalServerError, "internal server error")
+		serverError(w, r, "vote review", err)
 		return
 	}
 	response.JSON(w, http.StatusOK, map[string]bool{"voted": helpful})
