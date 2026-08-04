@@ -386,7 +386,3 @@ Makefile                dev commands
 | [docs/ai-workflow.md](docs/ai-workflow.md) | How this was built with AI assistance, and where it failed |
 | [docs/erd.mmd](docs/erd.mmd) | Full entity-relationship diagram |
 | [loadtest/REPORT.md](loadtest/REPORT.md) | Performance analysis with stated limitations |
-
-## License
-
-[MIT](LICENSE).
