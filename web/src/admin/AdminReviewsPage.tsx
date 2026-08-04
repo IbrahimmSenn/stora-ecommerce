@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { api, ApiError, type ModerationReview } from '../lib/api'

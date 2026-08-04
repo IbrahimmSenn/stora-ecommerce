@@ -7,7 +7,7 @@
  * narrow screens.
  */
 import { useRef } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useSidePanel } from './useSidePanel'
 import { Menu } from './icons'

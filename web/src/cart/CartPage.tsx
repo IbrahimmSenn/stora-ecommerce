@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { useCart } from './useCart'
 import { formatPrice } from '../lib/api'
 import { Page } from '../components/Page'

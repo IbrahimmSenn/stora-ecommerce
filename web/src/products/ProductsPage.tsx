@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '../lib/api'
 import type { Brand, Category, ProductListItem } from '../lib/api'
 import { useCart } from '../cart/useCart'

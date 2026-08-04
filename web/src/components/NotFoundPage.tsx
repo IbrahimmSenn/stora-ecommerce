@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Page } from './Page'
 import { Masthead } from './Masthead'
 import { Seo } from './Seo'

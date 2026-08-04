@@ -8,7 +8,7 @@
  * on close keeps keyboard flow stable.
  */
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useCart } from '../cart/useCart'
 import { User, ChevronDown } from './icons'

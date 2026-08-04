@@ -5,7 +5,7 @@
  * the primary band), so the wordmark inherits on-primary; the tile carries the
  * accent and stays high-contrast against the primary background.
  */
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 export function Logo({ className = '' }: { className?: string }) {
   return (

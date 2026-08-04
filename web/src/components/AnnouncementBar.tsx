@@ -2,7 +2,7 @@
  * for the browser session. Distinct from DemoBanner (environment notice).
  */
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { X } from './icons'
 
 const DISMISS_KEY = 'stora-announcement-dismissed'

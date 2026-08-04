@@ -7,7 +7,7 @@
  * deliberate purchase action, not the quick-add on cards).
  */
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api, ApiError, formatPrice, discountPercent } from '../lib/api'
 import type { ProductDetail, ProductImage } from '../lib/api'
 import { useCart } from '../cart/useCart'

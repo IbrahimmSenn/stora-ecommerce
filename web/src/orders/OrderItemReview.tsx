@@ -4,7 +4,7 @@
  * immediately. Reuses the shared StarRatingInput and the reviews API.
  */
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { api, ApiError } from '../lib/api'
 import type { OrderItem, ReviewEligibility } from '../lib/api'
 import { StarRatingInput } from '../reviews/StarRating'

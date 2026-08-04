@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { useCart } from './useCart'
 import { useCartPanel } from './useCartPanel'
 import { formatPrice } from '../lib/api'

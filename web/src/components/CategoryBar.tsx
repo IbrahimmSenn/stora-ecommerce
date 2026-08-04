@@ -6,7 +6,7 @@
  * tier of the same bar.
  */
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 import { api } from '../lib/api'
 import type { Category } from '../lib/api'
 

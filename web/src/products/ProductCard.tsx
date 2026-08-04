@@ -3,7 +3,7 @@
  * Variants only change the frame; badges, pricing, rating, and stock read the
  * same in every context.
  */
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { formatPrice, discountPercent } from '../lib/api'
 import type { ProductListItem } from '../lib/api'
 import { StarRating } from '../reviews/StarRating'

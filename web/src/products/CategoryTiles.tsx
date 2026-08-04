@@ -1,7 +1,7 @@
 /* CategoryTiles.tsx — "Shop by category" image tile grid on the home page.
  * Tiles link to /shop/:slug; a category without an image gets a name-only tile.
  */
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import type { Category } from '../lib/api'
 
 export function CategoryTiles({ categories }: { categories: Category[] }) {

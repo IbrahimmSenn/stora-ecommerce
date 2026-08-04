@@ -5,7 +5,7 @@
  * copyright line. Rendered once in App after <main>.
  */
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ThemeToggle } from './ThemeToggle'
 import { Logo } from './Logo'
 import { TrustRow } from './TrustRow'

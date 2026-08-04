@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { request, ApiError } from '../lib/api'
 import { Page } from '../components/Page'

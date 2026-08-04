@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'

@@ -6,7 +6,7 @@
  * immediately; admins can hide or delete inappropriate ones afterward.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { api, ApiError } from '../lib/api'
 import type {
   PublicReview,

@@ -7,7 +7,7 @@
  * transform/opacity only; never animates layout.
  */
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { formatPrice, discountPercent } from '../lib/api'
 import type { ProductListItem } from '../lib/api'
 import { useReducedMotion } from '../lib/motion'

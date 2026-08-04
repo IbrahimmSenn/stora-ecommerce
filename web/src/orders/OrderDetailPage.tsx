@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router'
 import { api, ApiError, formatPrice } from '../lib/api'
 import type { OrderResponse } from '../lib/api'
 import { Page } from '../components/Page'

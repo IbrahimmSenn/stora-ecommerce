@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { api, ApiError } from '../lib/api'
 import type { TwoFactorSetupResponse } from '../lib/api'

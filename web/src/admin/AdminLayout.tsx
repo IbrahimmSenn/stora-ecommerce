@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router'
 import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { useAuth } from '../auth/useAuth'

@@ -5,7 +5,7 @@
  * chars (brand suffix included) and descriptions around 150–160 chars.
  */
 
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 const SITE = 'Stora'
 

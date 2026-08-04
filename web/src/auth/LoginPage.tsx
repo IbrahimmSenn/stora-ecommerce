@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from './useAuth'
 import { useCart } from '../cart/useCart'
 import { MergePromptModal } from './MergePromptModal'

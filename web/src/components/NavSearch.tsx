@@ -11,7 +11,7 @@
  * no selection navigates to /?q=<query>. Esc clears + closes.
  */
 import { useEffect, useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { api, formatPrice } from '../lib/api'
 import type { ProductSuggestion } from '../lib/api'
 import { Search } from './icons'

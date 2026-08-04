@@ -1,7 +1,7 @@
 /* CampaignBanners.tsx — static marketing tiles for the home page. Copy lives
  * in the consts below; it's editorial demo content, not driven by the API.
  */
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Truck } from '../components/icons'
 
 /* Two compact tiles stacked beside the hero carousel on large screens. */
