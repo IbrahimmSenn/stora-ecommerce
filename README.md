@@ -4,6 +4,46 @@
 
 A full-stack e-commerce platform built with Go, PostgreSQL, RabbitMQ, and Docker. Covers the full commerce loop — catalog browsing, guest and persistent carts, single-page checkout, Stripe payments, webhook-driven order state, async email over a message queue, order history, and the cancellation + refund workflow — with order PII (contact + shipping address) encrypted at rest. Frontend is a React 19 + TypeScript storefront with a custom design system (OKLCH tokens, variable fonts, light/dark toggle, signature cart transition).
 
+![Stora storefront home page: promotional hero carousel, outlet and free-shipping tiles, and a shop-by-category grid](docs/screenshots/home-light.webp)
+
+## What this demonstrates
+
+| Capability | Where to look |
+|---|---|
+| Layered Go service — handler → service → repository, interfaces throughout, raw SQL via pgx | [Architecture](#architecture), [internal/](internal/) |
+| Real payment lifecycle — PaymentIntents, signature-verified webhooks, idempotent refunds, oversell-proof inventory locking | [internal/payments/](internal/payments/), [internal/orders/](internal/orders/) |
+| Event-driven email over RabbitMQ with retries and a dead-letter queue | [Messaging](#messaging) |
+| Security — JWT rotation with replay detection, TOTP 2FA, RBAC, AES-256-GCM PII at rest, rate limiting | [docs/security.md](docs/security.md) |
+| Observability — Prometheus, Grafana, Loki, Tempo; RED metrics, SLO burn-rate alerts, distributed traces | [docs/observability.md](docs/observability.md) |
+| CI/CD — five gated stages, security scanning, migration validation, rollback | [docs/cicd.md](docs/cicd.md) |
+| Load testing — k6 scenarios with measured results and stated limitations | [loadtest/REPORT.md](loadtest/REPORT.md) |
+| Full REST API — 82 routes | [docs/api.md](docs/api.md) |
+| How it was built with AI, and where that failed | [docs/ai-workflow.md](docs/ai-workflow.md) |
+
+> There is no public demo instance — the deploy path is documented and rehearsed
+> in CI rather than left running. Everything below runs locally in one command.
+
+<details>
+<summary><b>More screenshots</b> — dark theme, product detail, cart, checkout</summary>
+
+**Dark theme**
+
+![Storefront in dark theme](docs/screenshots/home-dark.webp)
+
+**Product detail** — image variants, rating summary, related products, reviews with helpful voting
+
+![Product detail page](docs/screenshots/product-detail.webp)
+
+**Cart** — editable quantities, live stock, running subtotal
+
+![Shopping cart](docs/screenshots/cart.webp)
+
+**Checkout** — single page: contact, address, shipping method, order summary. Payment is a Stripe Element below the fold
+
+![Checkout page](docs/screenshots/checkout.webp)
+
+</details>
+
 ## Try it
 
 The whole stack runs locally with one command (see [Quick start](#quick-start-local)) — Stripe stays in **test mode**, so no real money moves:
@@ -43,6 +83,7 @@ Seeded local accounts: `admin@shop.com` / `admin123` (admin — 2FA setup requir
 | Service | URL | Purpose |
 |---|---|---|
 | API + storefront | [http://localhost:8080](http://localhost:8080) | Go API and built React app |
+| Same over HTTPS | `https://localhost:8443` | Self-signed TLS cert, generated and mounted automatically — expect a browser warning |
 | PostgreSQL | `localhost:5433` | Application database |
 | RabbitMQ | [localhost:15672](http://localhost:15672) (`guest`/`guest`) | Inspect `payments.emails` and the DLQ |
 | Mailhog | [localhost:8025](http://localhost:8025) | Captures every outgoing email |
@@ -59,13 +100,15 @@ Routes:
 
 | Path | What it covers |
 |---|---|
-| `/` | Catalog with featured tile + asymmetric grid |
+| `/`, `/shop/:slug` | Home + category listing: hero carousel, category grid, faceted filtering |
+| `/product/:id` | Product detail: image variants, reviews, related products |
 | `/cart`, `/checkout`, `/orders/:id/pay`, `/orders/:id/confirmation` | Cart → checkout → Stripe → confirmation |
 | `/orders`, `/orders/:id` | Order history (filter by status + date) and detail |
 | `/register`, `/login` (optional 2FA prompt), `/forgot-password`, `/reset-password` | Account creation + recovery |
 | `/auth/oauth/callback` | Lands here after Google / Facebook OAuth |
 | `/account`, `/account/2fa/setup`, `/account/2fa/disable` | Profile + TOTP management |
-| `/admin/products`, `/admin/categories`, `/admin/brands` | Admin CRUD (role-gated) |
+| `/about`, `/contact` | Company info + working contact form |
+| `/admin/*` | Products, categories, brands, delivery options, orders, users, reviews, audit log (role-gated) |
 | `/dev/tokens` | Token rotation + replay-detection tester (dev builds only) |
 
 ### Commerce walkthrough
@@ -88,60 +131,20 @@ The admin area at `/admin` (2FA-enforced) covers product CRUD with multi-size im
 
 Tokens in [web/src/styles/tokens.css](web/src/styles/tokens.css) — near-monochrome OKLCH neutrals with an **electric cobalt-indigo** primary, a **hot coral-red** accent (sale prices, badges, errors), and a **punchy yellow** highlight for promos. Display face **Lato**, body **Hanken Grotesk Variable**, both self-hosted via `@fontsource`. Light/dark persists in `localStorage` (first load reads `prefers-color-scheme`); motion collapses to instant under `prefers-reduced-motion: reduce`.
 
-## API Reference
+## API
 
-### Auth
+Full reference — all 82 routes, auth model, role matrix, and rate limiting — in
+[docs/api.md](docs/api.md). The shape of it:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/v1/auth/register` | Email + password + captcha token |
-| POST | `/api/v1/auth/login` | Returns access + refresh tokens; may require `totp_code` |
-| POST | `/api/v1/auth/refresh` | Single-use refresh token rotation |
-| POST | `/api/v1/auth/logout` | Bearer — revoke all sessions |
-| POST | `/api/v1/auth/forgot-password` | Request reset email |
-| POST | `/api/v1/auth/reset-password` | Redeem reset token |
-| GET | `/api/v1/auth/oauth/{provider}` | Redirect to Google/Facebook consent |
-| GET | `/api/v1/auth/oauth/{provider}/callback` | OAuth completion |
-| POST | `/api/v1/auth/2fa/setup` / `enable` / `disable` | Bearer — TOTP lifecycle |
-
-### Catalog (public)
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/v1/products` | Search: `q`, `category_id`, `brand_id`, `min_price`, `max_price`, `min_rating`, `sort`, `page`, `page_size` |
-| GET | `/api/v1/products/suggest?q=` | Typeahead |
-| GET | `/api/v1/products/{id}` | Detail with images and reviews |
-| GET | `/api/v1/categories` / `/categories/{slug}` | Category tree / by slug |
-| GET | `/api/v1/brands` / `/brands/{id}` | Brands |
-| GET | `/api/v1/recommendations` | Personalised picks from activity + current cart contents |
-
-### Cart, checkout, orders
-
-All accept a bearer token OR a `guest_session` cookie (issued automatically on first cart interaction).
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET / POST / PUT / DELETE | `/api/v1/cart`, `/cart/items`, `/cart/items/{productId}` | CRUD on cart lines (409 on insufficient stock) |
-| GET | `/api/v1/cart/merge-status` | Logged-in only — describes what a merge would do |
-| POST | `/api/v1/cart/merge` | Logged-in only — body `{strategy: "merge"\|"keep_user"\|"keep_guest"}` |
-| POST | `/api/v1/checkout` | Creates order in `pending_payment`, reserves stock |
-| GET | `/api/v1/orders` | Owner-scoped; filter by `status`, `from`, `to` (RFC3339) |
-| GET | `/api/v1/orders/{id}` | Detail with decrypted address |
-| POST | `/api/v1/orders/{id}/cancel` | Unpaid → `cancelled` (restocks). Paid → idempotent Stripe refund → `refunded` (restocks) |
-
-Statuses: `pending_payment` → `paid` → `processing` → `shipped` → `delivered`, plus terminal `payment_failed` (retryable), `cancelled`, `refunded`.
-
-### Payments
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/v1/orders/{id}/payment-intent` | Owner-checked — lazily creates a Stripe PaymentIntent, persists a `payments` row, returns `client_secret` + `publishable_key`. Safe to call after `payment_failed`. |
-| POST | `/api/v1/webhooks/stripe` | Signature-verified. Handles `payment_intent.succeeded` and `payment_intent.payment_failed` — flips the order, persists payment metadata, publishes a JSON event to RabbitMQ. Idempotent. |
-| GET | `/api/v1/config/stripe` / `/config/recaptcha` / `/config/demo` | Publishable keys + demo flag for the frontend |
-
-### Admin (admin role required)
-
-`POST /api/v1/admin/products`, `PUT /api/v1/admin/products/{id}`, `DELETE /api/v1/admin/products/{id}`, `POST /api/v1/admin/products/{id}/images`, `DELETE /api/v1/admin/products/{id}/images/{imageId}`, `POST /api/v1/admin/categories`, `POST /api/v1/admin/brands`.
+| Area | Highlights |
+|---|---|
+| Auth | Register/login, refresh-token rotation with replay detection, OAuth, TOTP 2FA, password reset |
+| Catalog | Faceted search, typeahead, categories, brands, cart-aware recommendations |
+| Reviews | Purchase-gated submission, helpful voting, four sort orders, moderation queue |
+| Cart | Guest cookie or bearer token, merge strategies on sign-in |
+| Checkout & orders | Single-page checkout, order history, cancel, refund |
+| Payments | Stripe PaymentIntents, signature-verified idempotent webhook |
+| Admin | Product/category/order/user/review management, bulk import, audit log |
 
 ### Messaging
 
@@ -260,6 +263,10 @@ docker exec -it $(docker ps -qf name=db) psql -U admin -d mystore -c \
 make test                 # full Go test suite
 cd web && npm run build   # type-check + production build
 cd web && npm test        # Vitest frontend suite
+
+# integration tests — need a migrated Postgres, skipped without it
+TEST_DATABASE_URL=postgres://admin:secret@localhost:5433/mystore?sslmode=disable \
+  go test -tags=integration -run Integration ./...
 ```
 
 What's covered:
@@ -268,6 +275,7 @@ What's covered:
 - **Notifications consumer** — succeeded routes to confirmation body, failed includes reason + code, terminal errors on bad payloads, retry semantics.
 - **Identity / catalog** — JWT, login/refresh/logout/2FA/password-reset, category tree, product CRUD, middleware enforcement, security (SQL injection, XSS, JWT tampering, oversized bodies, malformed JSON, negative-value injection).
 - **Frontend (Vitest + Testing Library)** — checkout form validation (required fields, email + phone + postal + country code, whitespace trimming) and the recommendations rail (loading, empty, render, error resilience).
+- **Against real Postgres** (`-tags=integration`, run in CI) — the paths stubs can't reach: refresh-token rotation races, the oversell guard under concurrent checkout, and review listing for a signed-out viewer. Service-level mocks never execute SQL, so NULL-handling and scan-type faults only surface here — see [docs/ai-workflow.md](docs/ai-workflow.md) for the bug that motivated the last one.
 
 ### Concurrent payment guard
 
@@ -339,6 +347,7 @@ internal/
   brand/  category/  product/   catalog (faceted search + admin CRUD)
   captcha/  oauth/      reCAPTCHA v3 + Google/Facebook OAuth
   cart/                 guest + persistent carts, merge
+  review/               purchase-gated reviews, helpful voting, moderation
   orders/               single-page checkout, history, cancel + refund
   payments/             Stripe intents, webhook, refunder, event publisher
   notifications/        consumer that turns payment events into emails
@@ -352,14 +361,32 @@ internal/
   config/               env loading + production/demo validation
   ctxkey/  response/    shared context keys + JSON response helpers
 cmd/seedhistory/        backdated data generator for the business dashboards
-migrations/             39 migrations + seed.sql
+migrations/             golang-migrate up/down pairs + seed.sql
 observability/          Prometheus, Loki, Promtail configs + Grafana provisioning & dashboards
 loadtest/               k6 scenarios (load.js, stress.js, hostile.js) + REPORT.md
 web/                    React 19 + TypeScript + Vite + Tailwind v4 storefront
 deploy/Caddyfile        TLS-terminating reverse proxy for server deployments
-docs/                   ERD, security, scaling, CI/CD, observability, deploy checklist
+docs/                   API, ERD, security, scaling, CI/CD, observability, AI workflow
 Dockerfile              multi-stage: node → golang → alpine
 docker-compose.yml      full stack + optional monitoring profile
 docker-compose.prod.yml server overlay: Caddy + no public service ports
 Makefile                dev commands
 ```
+
+## Documentation
+
+| Doc | Contents |
+|---|---|
+| [docs/api.md](docs/api.md) | Full REST reference, auth model, role matrix, rate limiting |
+| [docs/security.md](docs/security.md) | CIA-triad data-protection model — what's encrypted, where, and how |
+| [docs/scaling.md](docs/scaling.md) | Service extraction seams and database scaling levers |
+| [docs/cicd.md](docs/cicd.md) | Pipeline stages, gate policy, rollback demo |
+| [docs/observability.md](docs/observability.md) | Metric rationale, SLO math, tracing walkthrough, alert runbook |
+| [docs/deploy-checklist.md](docs/deploy-checklist.md) | Step-by-step server setup |
+| [docs/ai-workflow.md](docs/ai-workflow.md) | How this was built with AI assistance, and where it failed |
+| [docs/erd.mmd](docs/erd.mmd) | Full entity-relationship diagram |
+| [loadtest/REPORT.md](loadtest/REPORT.md) | Performance analysis with stated limitations |
+
+## License
+
+[MIT](LICENSE).
