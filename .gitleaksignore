@@ -1,8 +1,12 @@
-# Historical leak, acknowledged: commit d9b0751 briefly committed the Google
-# OAuth client secret and reCAPTCHA keys inside docker-compose.yml. The values
-# were removed from the file and MUST be rotated in the Google/reCAPTCHA
-# consoles — rotation, not history rewrite, is the remediation. Tracked here by
-# fingerprint so the pipeline stays green while still catching new leaks.
+# Retired development credentials from an early commit, revoked at the provider
+# and replaced. The values reachable at these fingerprints are dead and grant
+# nothing. Rewriting history was rejected as the remediation: revocation is what
+# actually removes the risk, and a rewrite would have invalidated every commit
+# hash on a repository that is mirrored to a second remote.
+#
+# Pinned by exact fingerprint rather than by rule or path, so these three lines
+# stay suppressed while any new secret — including one in the same file — still
+# fails the pipeline.
 d9b0751600168f532aec1b11a95c6c7f9d1e5014:docker-compose.yml:generic-api-key:63
 d9b0751600168f532aec1b11a95c6c7f9d1e5014:docker-compose.yml:generic-api-key:64
 d9b0751600168f532aec1b11a95c6c7f9d1e5014:docker-compose.yml:generic-api-key:67
