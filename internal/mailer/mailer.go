@@ -9,6 +9,7 @@ import (
 	"crypto/tls"
 	"fmt"
 	"log"
+	"mime"
 	"net"
 	"net/smtp"
 	"strings"
@@ -86,11 +87,7 @@ func (m *Mailer) Send(to, subject, body string) error {
 	if err != nil {
 		return fmt.Errorf("smtp data: %w", err)
 	}
-	msg := fmt.Sprintf(
-		"From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n%s",
-		m.from, to, subject, body,
-	)
-	if _, err := w.Write([]byte(msg)); err != nil {
+	if _, err := w.Write([]byte(buildMessage(m.from, to, subject, body))); err != nil {
 		return fmt.Errorf("smtp write: %w", err)
 	}
 	if err := w.Close(); err != nil {
@@ -142,4 +139,14 @@ func authAdvertised(c *smtp.Client) bool {
 func connectionEncrypted(c *smtp.Client) bool {
 	_, ok := c.TLSConnectionState()
 	return ok
+}
+
+// buildMessage encodes the subject as an RFC 2047 word whenever it isn't
+// plain ASCII. That keeps accents readable and turns any CR/LF a caller let
+// through into =0D=0A, so a subject can never start a header of its own.
+func buildMessage(from, to, subject, body string) string {
+	return fmt.Sprintf(
+		"From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n%s",
+		from, to, mime.QEncoding.Encode("utf-8", subject), body,
+	)
 }

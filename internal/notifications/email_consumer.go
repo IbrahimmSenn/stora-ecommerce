@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 
 	"github.com/google/uuid"
 
@@ -79,12 +80,15 @@ func (c *EmailConsumer) sendFailure(ctx context.Context, evt payments.PaymentFai
 	return nil
 }
 
+// Names and the address are customer/admin-entered text, so everything
+// interpolated into these HTML bodies is escaped.
 func buildConfirmationBody(o *orders.OrderResponse) string {
+	esc := html.EscapeString
 	itemsHTML := ""
 	for _, it := range o.Items {
 		itemsHTML += fmt.Sprintf(
 			"<tr><td>%s × %d</td><td style='text-align:right'>$%.2f</td></tr>",
-			it.ProductName, it.Quantity, float64(it.UnitPriceCents*int64(it.Quantity))/100,
+			esc(it.ProductName), it.Quantity, float64(it.UnitPriceCents*int64(it.Quantity))/100,
 		)
 	}
 	return fmt.Sprintf(`<p>Thanks for your order.</p>
@@ -94,10 +98,10 @@ func buildConfirmationBody(o *orders.OrderResponse) string {
 <tr><td><strong>Total</strong></td><td style="text-align:right"><strong>$%.2f</strong></td></tr>
 </table>
 <p>Shipping to %s, %s %s.</p>`,
-		o.Order.OrderNumber, itemsHTML,
+		esc(o.Order.OrderNumber), itemsHTML,
 		float64(o.Order.ShippingCents)/100,
 		float64(o.Order.TotalCents)/100,
-		o.Address.City, o.Address.Region, o.Address.Country,
+		esc(o.Address.City), esc(o.Address.Region), esc(o.Address.Country),
 	)
 }
 
@@ -108,11 +112,11 @@ func buildFailureBody(o *orders.OrderResponse, code, message string) string {
 	}
 	codeLine := ""
 	if code != "" {
-		codeLine = fmt.Sprintf("<p style='color:#666'>Reference: %s</p>", code)
+		codeLine = fmt.Sprintf("<p style='color:#666'>Reference: %s</p>", html.EscapeString(code))
 	}
 	return fmt.Sprintf(`<p>We couldn't process payment for order <strong>%s</strong>.</p>
 <p>%s</p>%s
 <p>You can retry from your order detail page.</p>`,
-		o.Order.OrderNumber, reason, codeLine,
+		html.EscapeString(o.Order.OrderNumber), html.EscapeString(reason), codeLine,
 	)
 }

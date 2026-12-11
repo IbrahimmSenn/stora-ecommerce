@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
 	"strings"
 
@@ -45,8 +46,11 @@ func (s *Service) Submit(req Request) error {
 		return err
 	}
 
-	body := fmt.Sprintf("From: %s <%s>\n\nSubject: %s\n\n%s",
-		req.Name, req.Email, req.Subject, req.Message)
+	// The mailer sends HTML, so everything the visitor typed is escaped.
+	message := strings.ReplaceAll(html.EscapeString(req.Message), "\r\n", "\n")
+	body := fmt.Sprintf("<p>From: %s &lt;%s&gt;</p>\n<p>Subject: %s</p>\n<p>%s</p>",
+		html.EscapeString(req.Name), html.EscapeString(req.Email), html.EscapeString(req.Subject),
+		strings.ReplaceAll(message, "\n", "<br>\n"))
 	if err := s.mail.Send(s.to, "Contact form: "+req.Subject, body); err != nil {
 		return fmt.Errorf("send contact email: %w", err)
 	}

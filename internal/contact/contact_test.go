@@ -38,6 +38,20 @@ func TestSubmit_SendsToSupportInbox(t *testing.T) {
 	assert.Contains(t, m.body, "jane@example.com")
 }
 
+func TestSubmit_EscapesVisitorInput(t *testing.T) {
+	m := &mockMailer{}
+	svc := NewService(m, "support@shop.com")
+
+	req := validReq()
+	req.Name = `<b>Jane</b>`
+	req.Message = "<a href=\"https://evil.example\">Reset your password</a>\r\nsecond line"
+	require.NoError(t, svc.Submit(req))
+	assert.NotContains(t, m.body, "<a href", "visitor HTML must not reach the inbox as markup")
+	assert.NotContains(t, m.body, "<b>")
+	assert.Contains(t, m.body, "&lt;a href=&#34;https://evil.example&#34;&gt;")
+	assert.Contains(t, m.body, "&lt;/a&gt;<br>\nsecond line", "line breaks survive as <br>")
+}
+
 func TestSubmit_RejectsInvalid(t *testing.T) {
 	m := &mockMailer{}
 	svc := NewService(m, "support@shop.com")
