@@ -352,16 +352,15 @@ func (s *service) onIntentFailed(ctx context.Context, raw json.RawMessage) error
 	return s.applyFailed(ctx, existing, code, message)
 }
 
-// applySucceeded runs the side effects for a payment transitioning to
-// "succeeded". Caller is responsible for the idempotency check.
+// applySucceeded runs the side effects for a succeeded payment. Caller
+// handles the idempotency check.
 //
-// Order matters: mark the order paid FIRST, flip the payment row LAST. The
-// payment row's succeeded status is the idempotency key checked by both the
-// webhook handler and Reconcile, so it must only be set once everything else is
-// durably done. If MarkPaid succeeds but UpdateSucceeded fails, the guard stays
-// open and the next webhook retry (or a Reconcile) re-runs both — MarkPaid is a
-// no-op the second time. This closes the "charged order stuck in
-// pending_payment forever" hole where the two writes were transposed.
+// Order matters: MarkPaid FIRST, UpdateSucceeded LAST. The payment row's
+// succeeded status is the idempotency key, so it must only flip once
+// everything else is durably done. If MarkPaid succeeds but UpdateSucceeded
+// fails, the guard stays open and the next webhook retry (or Reconcile)
+// re-runs both — MarkPaid is a no-op the second time. Transposed, the order
+// would stay stuck in pending_payment forever.
 func (s *service) applySucceeded(ctx context.Context, existing *Payment) error {
 	paid, err := s.orders.MarkPaid(ctx, existing.OrderID)
 	if err != nil {

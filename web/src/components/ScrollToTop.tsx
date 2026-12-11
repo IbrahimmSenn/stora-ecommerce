@@ -1,6 +1,3 @@
-/* ScrollToTop.tsx — a fixed bottom-right button that fades in once the page is
- * scrolled past the masthead, returning the viewer to the top on click.
- */
 import { useEffect, useState } from 'react'
 import { ArrowUp } from './icons'
 

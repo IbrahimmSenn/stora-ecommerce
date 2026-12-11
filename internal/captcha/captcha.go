@@ -39,7 +39,6 @@ type verifyResponse struct {
 	ErrorCodes []string `json:"error-codes"`
 }
 
-// Verify checks a reCAPTCHA v3 token. Returns nil if valid.
 func (v *Verifier) Verify(token string) error {
 	if v.skip {
 		return nil

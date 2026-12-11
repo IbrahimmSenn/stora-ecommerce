@@ -20,7 +20,6 @@ func NewHandler(service Service) *Handler {
 	return &Handler{service: service}
 }
 
-// ListTree returns categories as a nested tree for browsing.
 func (h *Handler) ListTree(w http.ResponseWriter, r *http.Request) {
 	tree, err := h.service.ListTree(r.Context())
 	if err != nil {

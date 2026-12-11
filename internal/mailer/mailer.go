@@ -29,18 +29,9 @@ func New(host, port, user, pass, from string) *Mailer {
 	return &Mailer{host: host, port: port, user: user, pass: pass, from: from}
 }
 
-// Send delivers a single HTML email. The flow is:
-//
-//  1. Dial (plain TCP, or TLS for port 465).
-//  2. EHLO with a hostname derived from the From address.
-//  3. STARTTLS if the server advertises it and we aren't already on TLS.
-//  4. AUTH PLAIN if we have a username AND the server advertises AUTH.
-//     If we have a username but the server doesn't advertise AUTH (e.g.
-//     Mailhog with a stale Mailtrap user lying around in .env), log a
-//     warning and proceed unauthenticated — Mailhog accepts the message,
-//     which is the only sane outcome in dev. A server that actually
-//     required auth would have advertised it.
-//  5. MAIL FROM / RCPT TO / DATA / QUIT.
+// Send delivers a single HTML email. Falls back to unauthenticated SMTP when
+// the server doesn't advertise AUTH but we have a username — Mailhog with a
+// stale Mailtrap user left in .env hits this path in dev.
 func (m *Mailer) Send(to, subject, body string) error {
 	if m.host == "" {
 		log.Printf("[mailer] SMTP not configured, skipping email to=%s subject=%q", to, subject)

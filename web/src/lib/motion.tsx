@@ -1,9 +1,4 @@
-/* motion.tsx — small motion primitives.
- *
- * <Reveal> stagger-fades a group of children on mount with translateY 8 → 0
- * and opacity 0 → 1. Uses ease-out-quart. Honors prefers-reduced-motion by
- * mounting instantly. Pure CSS transitions; no animation library.
- */
+// Pure CSS transitions, no animation library. Honors prefers-reduced-motion by mounting instantly.
 import {
   Children,
   isValidElement,

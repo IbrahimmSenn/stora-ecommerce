@@ -1,10 +1,3 @@
-/* ThemeToggle.tsx — icon-only Sun/Moon switch.
- *
- * Shown inside the side panel (the only surface that hosts theme control).
- * Sun icon = currently light, click to go dark. Moon icon = currently dark,
- * click to go light. Honors prefers-reduced-motion via the colour-only state
- * change — no rotation or morph animation.
- */
 import { useTheme } from '../lib/theme'
 import { Moon, Sun } from './icons'
 

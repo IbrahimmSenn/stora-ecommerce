@@ -66,8 +66,6 @@ export async function request<T>(path: string, opts: Options = {}): Promise<T> {
   return data as T
 }
 
-// --- Typed endpoints ---
-
 export type ProductListItem = {
   id: string
   name: string
@@ -615,7 +613,6 @@ export const api = {
     request<{ items: ProductListItem[] }>(`/api/v1/recommendations?limit=${limit}`),
   submitContact: (body: { name: string; email: string; subject: string; message: string }) =>
     request<{ message: string }>('/api/v1/contact', { method: 'POST', body }),
-  // --- Saved addresses ---
   listAddresses: () =>
     request<{ addresses: SavedAddress[] }>('/api/v1/addresses'),
   createAddress: (body: SavedAddressInput) =>
@@ -626,7 +623,6 @@ export const api = {
     request<{ message: string }>(`/api/v1/addresses/${id}`, { method: 'DELETE' }),
   setDefaultAddress: (id: string) =>
     request<{ message: string }>(`/api/v1/addresses/${id}/default`, { method: 'POST' }),
-  // --- Reviews ---
   listReviews: (productId: string, sort: ReviewSort = 'helpful', page = 1) => {
     const q = new URLSearchParams({ sort, page: String(page) })
     return request<ReviewListResult>(`/api/v1/products/${productId}/reviews?${q}`)
@@ -642,7 +638,6 @@ export const api = {
     request<{ voted: boolean }>(`/api/v1/reviews/${reviewId}/helpful`, {
       method: helpful ? 'POST' : 'DELETE',
     }),
-  // --- Admin ---
   adminMe: () => request<AdminMe>('/api/v1/admin/me'),
   adminListOrders: (params?: { status?: string; page?: number }) => {
     const q = new URLSearchParams()

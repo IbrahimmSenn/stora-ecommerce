@@ -1,6 +1,3 @@
-/* MegaSale.tsx — loud primary-colored band of the day's biggest discounts,
- * rendered as a scroll-snapping rail of white deal cards.
- */
 import type { ReactNode } from 'react'
 import type { ProductListItem } from '../lib/api'
 import { Rail } from '../components/Rail'

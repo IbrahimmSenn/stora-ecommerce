@@ -1,11 +1,3 @@
-/* Toast.tsx — single non-blocking notification, bottom-right.
- *
- * Used for quick-add confirmation from product cards. Replace-only: a new
- * show() cancels the previous timer and swaps content. The message id is the
- * React key so a fresh show() unmounts/remounts the toast and the enter
- * keyframe replays. Transform + opacity only; the reduced-motion override in
- * tokens.css collapses the animation duration to 0ms.
- */
 import { createPortal } from 'react-dom'
 import { useToast } from './useToast'
 
@@ -14,6 +6,7 @@ export function Toast() {
 
   if (!message) return null
 
+  // Keyed by message id, so each show() remounts the button and replays the enter animation.
   return createPortal(
     <div
       role="status"

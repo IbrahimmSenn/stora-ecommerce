@@ -21,7 +21,6 @@ var ErrWeak = errors.New(
 	"password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol",
 )
 
-// Validate returns nil when pw satisfies every rule, otherwise ErrWeak.
 func Validate(pw string) error {
 	if len(pw) < MinLength || len(pw) > MaxLength {
 		return ErrWeak

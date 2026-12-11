@@ -18,7 +18,6 @@ type facebookProvider struct {
 	config *oauth2.Config
 }
 
-// NewFacebook creates a Facebook OAuth provider.
 func NewFacebook(clientID, clientSecret, redirectURL string) Provider {
 	return &facebookProvider{
 		config: &oauth2.Config{

@@ -1,12 +1,9 @@
-// Package recommend produces personalised "you might also like" rails based
-// on the shopper's recent activity (views, cart adds, purchases) plus the
-// short-term intent encoded in their current cart.
+// Package recommend produces "you might also like" rails from the shopper's
+// recent activity plus the short-term intent in their current cart.
 //
-// Scoring is intentionally simple and explainable, in the spirit of the rest
-// of the codebase — no ML, no async pipelines, just a recency-decayed bag of
-// (category, brand) signals over the last 30 days, blended with cart-as-intent
-// and a small rating tiebreaker. Diversity is enforced by capping output per
-// category so the rail can't collapse onto one taste.
+// Scoring is a recency-decayed bag of (category, brand) signals over 30 days,
+// blended with cart-as-intent and a small rating tiebreaker. Output is capped
+// per category so the rail can't collapse onto one taste.
 package recommend
 
 import (

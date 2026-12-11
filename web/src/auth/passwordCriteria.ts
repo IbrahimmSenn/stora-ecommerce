@@ -1,5 +1,4 @@
-/* passwordCriteria.ts — the password-strength rules, mirrored from the backend
- * (internal/passwordpolicy). Keep the two in sync. */
+// Mirrored from backend internal/passwordpolicy — keep in sync.
 
 export type PasswordCriterion = {
   label: string

@@ -1,9 +1,4 @@
-/* icons.tsx — single import surface for app icons.
- *
- * One icon set (lucide-react), one stroke width, one visual language. Add new
- * glyphs here as features need them; never import lucide-react directly from a
- * component file.
- */
+// Single import surface for app icons. Don't import lucide-react directly from component files.
 export {
   Plus,
   Minus,

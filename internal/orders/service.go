@@ -592,14 +592,10 @@ func (s *service) LoadByID(ctx context.Context, id uuid.UUID) (*OrderResponse, e
 	return &OrderResponse{Order: *order, Items: items, Address: *address}, nil
 }
 
-// MarkPaid moves a pending order to paid. Idempotent via compare-and-set:
-// a replayed webhook finds the order already paid, makes no change, and skips
-// re-logging purchases. Only the call that actually flips the status logs.
-//
-// A no-op CAS is ambiguous — the order may already be paid (webhook replay,
-// fine) or it may have left pending_payment another way (reaped, cancelled,
-// failed). The returned bool resolves that: true means the order is in a
-// paid-or-later state, false means the money has no live order behind it.
+// MarkPaid moves a pending order to paid. Idempotent via compare-and-set.
+// The returned bool resolves the ambiguous no-op: true means the order is
+// in a paid-or-later state; false means pending_payment exited some other
+// way (reaped, cancelled, failed) and the payment has no live order behind it.
 func (s *service) MarkPaid(ctx context.Context, id uuid.UUID) (bool, error) {
 	ok, err := s.repo.TransitionStatus(ctx, id, StatusPendingPayment, StatusPaid)
 	if err != nil {
@@ -678,18 +674,13 @@ func (s *service) MarkPaymentFailed(ctx context.Context, id uuid.UUID) error {
 	})
 }
 
-// ExpireStaleCheckouts releases the stock reserved by abandoned checkouts:
-// orders left in pending_payment since before olderThan are transitioned to
-// cancelled and their items restocked. Runs up to limit orders per call.
-// Returns the number of orders reaped.
+// ExpireStaleCheckouts cancels orders in pending_payment since before olderThan
+// and restocks their items (up to limit per call). Returns the reap count.
 //
-// Before touching an order it voids the order's pending Stripe intents, so a
-// customer who left the payment form open can no longer be charged for an
-// order this is about to cancel. If the canceller reports the payment already
-// succeeded (ErrPaymentInFlight), the order isn't abandoned — it's a stuck
-// payment (e.g. a lost webhook), so it's handed to the reconciler instead.
-// The status transition itself stays a compare-and-set, so even a payment
-// that lands mid-reap can't be double-applied.
+// Voids any pending Stripe intent first so the shopper can't be charged for an
+// order about to cancel. If the void reports the payment already succeeded, the
+// order isn't abandoned — it's stuck, so hand it to the reconciler instead.
+// The status transition is a CAS, so a payment that lands mid-reap can't double-apply.
 func (s *service) ExpireStaleCheckouts(ctx context.Context, olderThan time.Time, limit int) (int, error) {
 	ids, err := s.repo.StalePendingOrders(ctx, olderThan, limit)
 	if err != nil {

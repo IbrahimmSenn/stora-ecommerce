@@ -18,7 +18,6 @@ type googleProvider struct {
 	config *oauth2.Config
 }
 
-// NewGoogle creates a Google OAuth provider.
 func NewGoogle(clientID, clientSecret, redirectURL string) Provider {
 	return &googleProvider{
 		config: &oauth2.Config{

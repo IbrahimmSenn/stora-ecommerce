@@ -58,7 +58,6 @@ export function StarRating({
   )
 }
 
-/** A single star showing empty / half / full fill, tinted with the accent. */
 function StarGlyph({ fill, size }: { fill: 0 | 0.5 | 1; size: number }) {
   if (fill === 1) {
     return <Star size={size} strokeWidth={1.5} className="text-accent fill-accent" aria-hidden />

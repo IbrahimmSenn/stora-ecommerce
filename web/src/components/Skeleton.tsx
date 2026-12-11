@@ -1,7 +1,5 @@
-/* Skeleton.tsx — loading placeholders. A single `.skeleton` base (opacity pulse,
- * disabled under prefers-reduced-motion via index.css) plus layout-matched
- * helpers so the page doesn't jump when real content arrives. Decorative, so
- * aria-hidden; the containing region carries aria-busy. */
+// Decorative, so aria-hidden; put aria-busy on the region that is loading.
+// Pulse is disabled under prefers-reduced-motion in index.css.
 
 export function Skeleton({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`skeleton rounded-md ${className}`} />

@@ -1,10 +1,3 @@
-/* NavCart.tsx — cart icon with a count badge.
- *
- * NavLink to /cart. ShoppingBag icon centred, badge as a small pill at the
- * top-right when itemCount > 0. The badge transform-pulses on count change so
- * the persistent signal links visually to the add action. Honors reduced
- * motion.
- */
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/useCart'
 import { useCartPanel } from '../cart/useCartPanel'

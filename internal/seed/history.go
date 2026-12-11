@@ -1,19 +1,12 @@
-// history.go — backdated demo data for the observability dashboards.
+// Backdated demo data for the observability dashboards. Writes ~60 days of
+// users, orders, abandoned carts, reviews, and funnel activity via direct
+// SQL (the repositories can't backdate rows). Deterministic and idempotent:
+// fixed RNG seed, fixed UUIDs, ON CONFLICT DO NOTHING.
 //
-// The regular seed (seed.sql + Demo) creates a catalogue and three users but
-// no orders, and every timestamp is "now" — useless for time-series panels.
-// History writes ~60 days of users, orders, abandoned carts, reviews, and
-// funnel activity (views/add-to-carts/purchases) with explicit created_at
-// values via direct SQL (the repositories deliberately can't backdate rows).
-//
-// Deterministic and idempotent: fixed RNG seed, fixed UUIDs, ON CONFLICT DO
-// NOTHING — safe to re-run after a `make reset`.
-//
-// Two patterns are engineered on purpose so the correlated dashboard panels
-// have something to say:
+// Two engineered patterns surface in the dashboards:
 //   - registered customers get more items per order than guests (AOV gap)
 //   - the two highest-revenue categories get mediocre ratings while a
-//     low-revenue category gets excellent ones (rating/revenue divergence)
+//     low-revenue one gets excellent ones (rating/revenue divergence)
 package seed
 
 import (
