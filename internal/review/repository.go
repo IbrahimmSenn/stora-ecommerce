@@ -250,7 +250,7 @@ func (r *postgresRepository) ListForModeration(ctx context.Context, status strin
 		FROM reviews rv
 		JOIN products p ON p.id = rv.product_id
 		%s
-		ORDER BY rv.created_at DESC
+		ORDER BY rv.created_at DESC, rv.id DESC
 		LIMIT $%d OFFSET $%d`, conds, len(args)+1, len(args)+2)
 	args = append(args, pageSize, offset)
 

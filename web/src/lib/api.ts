@@ -407,6 +407,8 @@ export type AuditEntry = {
   occurred_at: string
 }
 
+export const ADMIN_REVIEWS_PAGE_SIZE = 20
+
 export const api = {
   listProducts: (params?: {
     categoryId?: string
@@ -661,9 +663,10 @@ export const api = {
       method: 'PATCH',
       body: { role },
     }),
-  adminListReviews: (status?: string) => {
-    const q = status ? `?status=${status}` : ''
-    return request<{ reviews: ModerationReview[]; total: number }>(`/api/v1/admin/reviews${q}`)
+  adminListReviews: (status?: string, page = 1) => {
+    const qs = new URLSearchParams({ page: String(page), page_size: String(ADMIN_REVIEWS_PAGE_SIZE) })
+    if (status) qs.set('status', status)
+    return request<{ reviews: ModerationReview[]; total: number }>(`/api/v1/admin/reviews?${qs}`)
   },
   adminSetReviewStatus: (id: string, status: 'pending' | 'approved' | 'hidden') =>
     request<{ status: string }>(`/api/v1/admin/reviews/${id}`, {
