@@ -11,14 +11,16 @@ import "net/http"
 // self, images from self plus data/blob URIs. Stripe.js is allowed explicitly
 // (script + the Elements iframes from js.stripe.com, API calls to api.stripe.com)
 // since the checkout depends on it — without these directives Elements won't load.
+// reCAPTCHA v3 (registration) needs the sources from Google's CSP guidance plus
+// connect-src for its background requests to www.google.com/recaptcha/.
 func SecurityHeaders(hsts bool) func(http.Handler) http.Handler {
 	const csp = "default-src 'self'; " +
-		"script-src 'self' https://js.stripe.com; " +
+		"script-src 'self' https://js.stripe.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; " +
 		"style-src 'self' 'unsafe-inline'; " +
 		"img-src 'self' data: blob:; " +
 		"font-src 'self' data:; " +
-		"connect-src 'self' https://api.stripe.com; " +
-		"frame-src https://js.stripe.com https://hooks.stripe.com; " +
+		"connect-src 'self' https://api.stripe.com https://www.google.com/recaptcha/; " +
+		"frame-src https://js.stripe.com https://hooks.stripe.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; " +
 		"frame-ancestors 'none'; " +
 		"base-uri 'self'; " +
 		"form-action 'self'"
