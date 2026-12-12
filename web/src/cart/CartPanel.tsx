@@ -13,6 +13,7 @@ import { useCartPanel } from './useCartPanel'
 import { formatPrice } from '../lib/api'
 import type { CartItem } from '../lib/api'
 import { useReducedMotion } from '../lib/motion'
+import { FreeShippingNote } from './FreeShippingNote'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), input:not([disabled]), select:not([disabled])'
@@ -234,29 +235,40 @@ function PanelContent({
 
       <div className="px-8 mt-auto pt-6 pb-10 flex flex-col gap-6" style={enter(2)}>
         {!isEmpty && (
-          <dl className="flex items-baseline justify-between">
-            <dt className="uc-tight text-[0.7rem] text-ink-faint">
-              Subtotal{' '}
-              <span className="text-rule-strong mx-1" aria-hidden>
-                /
-              </span>{' '}
-              <span className="tnum">{itemCount}</span>{' '}
-              {itemCount === 1 ? 'item' : 'items'}
-            </dt>
-            <dd className="font-display tnum text-ink text-[clamp(1.25rem,2.5vw,1.75rem)] leading-none font-bold">
-              {formatPrice(subtotal)}
-            </dd>
-          </dl>
+          <div className="flex flex-col gap-3">
+            <dl className="flex items-baseline justify-between">
+              <dt className="uc-tight text-[0.7rem] text-ink-faint">
+                Subtotal{' '}
+                <span className="text-rule-strong mx-1" aria-hidden>
+                  /
+                </span>{' '}
+                <span className="tnum">{itemCount}</span>{' '}
+                {itemCount === 1 ? 'item' : 'items'}
+              </dt>
+              <dd className="font-display tnum text-ink text-[clamp(1.25rem,2.5vw,1.75rem)] leading-none font-bold">
+                {formatPrice(subtotal)}
+              </dd>
+            </dl>
+            <FreeShippingNote subtotalCents={subtotal} showProgress />
+          </div>
         )}
 
         <div className="flex flex-col gap-2">
           {!isEmpty && (
-            <Link
-              to="/cart"
-              className="bg-accent text-on-accent hover:bg-accent-soft transition-colors px-5 py-3 text-sm tracking-[0.01em] text-center"
-            >
-              View cart
-            </Link>
+            <>
+              <Link
+                to="/checkout"
+                className="bg-accent text-on-accent hover:bg-accent-soft transition-colors px-5 py-3 text-sm tracking-[0.01em] text-center"
+              >
+                Checkout
+              </Link>
+              <Link
+                to="/cart"
+                className="border border-rule-strong text-ink hover:border-ink hover:bg-sunken transition-colors px-5 py-3 text-sm text-center"
+              >
+                View cart
+              </Link>
+            </>
           )}
           <button
             type="button"

@@ -91,15 +91,19 @@ func buildConfirmationBody(o *orders.OrderResponse) string {
 			esc(it.ProductName), it.Quantity, float64(it.UnitPriceCents*int64(it.Quantity))/100,
 		)
 	}
+	shipping := "Free"
+	if o.Order.ShippingCents > 0 {
+		shipping = fmt.Sprintf("$%.2f", float64(o.Order.ShippingCents)/100)
+	}
 	return fmt.Sprintf(`<p>Thanks for your order.</p>
 <p><strong>Order %s</strong></p>
 <table style="border-collapse:collapse">%s
-<tr><td>Shipping</td><td style="text-align:right">$%.2f</td></tr>
+<tr><td>Shipping</td><td style="text-align:right">%s</td></tr>
 <tr><td><strong>Total</strong></td><td style="text-align:right"><strong>$%.2f</strong></td></tr>
 </table>
 <p>Shipping to %s, %s %s.</p>`,
 		esc(o.Order.OrderNumber), itemsHTML,
-		float64(o.Order.ShippingCents)/100,
+		shipping,
 		float64(o.Order.TotalCents)/100,
 		esc(o.Address.City), esc(o.Address.Region), esc(o.Address.Country),
 	)

@@ -233,6 +233,8 @@ export type DeliveryOption = {
   code: string
   label: string
   price_cents: number
+  /** Subtotal at which this option is free; null = never. */
+  free_over_cents: number | null
   eta_label: string
   sort_order: number
   active: boolean
@@ -559,13 +561,21 @@ export const api = {
     code: string
     label: string
     price_cents: number
+    free_over_cents: number | null
     eta_label: string
     sort_order: number
     active?: boolean
   }) => request<DeliveryOption>('/api/v1/admin/delivery-options', { method: 'POST', body }),
   adminUpdateDeliveryOption: (
     id: string,
-    body: { label: string; price_cents: number; eta_label: string; sort_order: number; active?: boolean },
+    body: {
+      label: string
+      price_cents: number
+      free_over_cents: number | null
+      eta_label: string
+      sort_order: number
+      active?: boolean
+    },
   ) => request<DeliveryOption>(`/api/v1/admin/delivery-options/${id}`, { method: 'PUT', body }),
   adminDeleteDeliveryOption: (id: string) =>
     request<void>(`/api/v1/admin/delivery-options/${id}`, { method: 'DELETE' }),

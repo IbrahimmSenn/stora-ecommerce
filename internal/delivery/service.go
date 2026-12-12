@@ -18,9 +18,10 @@ type Service interface {
 	Create(ctx context.Context, req CreateRequest) (*DeliveryOption, error)
 	Update(ctx context.Context, id string, req UpdateRequest) (*DeliveryOption, error)
 	Delete(ctx context.Context, id string) error
-	// Rate resolves a method code to its cost. ok=false for unknown/inactive
-	// codes. Implements the orders.ShippingRater contract.
-	Rate(ctx context.Context, code string) (cents int64, ok bool, err error)
+	// Rate resolves a method code to its price and free-shipping threshold
+	// (0 = none). ok=false for unknown/inactive codes. Implements the
+	// orders.ShippingRater contract.
+	Rate(ctx context.Context, code string) (priceCents, freeOverCents int64, ok bool, err error)
 }
 
 type service struct {
@@ -49,12 +50,13 @@ func (s *service) Create(ctx context.Context, req CreateRequest) (*DeliveryOptio
 		active = *req.Active
 	}
 	return s.repo.Create(ctx, DeliveryOption{
-		Code:       code,
-		Label:      strings.TrimSpace(req.Label),
-		PriceCents: req.PriceCents,
-		EtaLabel:   strings.TrimSpace(req.EtaLabel),
-		SortOrder:  req.SortOrder,
-		Active:     active,
+		Code:          code,
+		Label:         strings.TrimSpace(req.Label),
+		PriceCents:    req.PriceCents,
+		FreeOverCents: req.FreeOverCents,
+		EtaLabel:      strings.TrimSpace(req.EtaLabel),
+		SortOrder:     req.SortOrder,
+		Active:        active,
 	})
 }
 
@@ -62,16 +64,23 @@ func (s *service) Update(ctx context.Context, id string, req UpdateRequest) (*De
 	if err := s.validate.Struct(req); err != nil {
 		return nil, err
 	}
+	if !req.FreeOverCents.Set {
+		return nil, ErrFreeOverMissing
+	}
+	if v := req.FreeOverCents.Value; v != nil && *v <= 0 {
+		return nil, ErrInvalidFreeOver
+	}
 	active := true
 	if req.Active != nil {
 		active = *req.Active
 	}
 	return s.repo.Update(ctx, id, DeliveryOption{
-		Label:      strings.TrimSpace(req.Label),
-		PriceCents: req.PriceCents,
-		EtaLabel:   strings.TrimSpace(req.EtaLabel),
-		SortOrder:  req.SortOrder,
-		Active:     active,
+		Label:         strings.TrimSpace(req.Label),
+		PriceCents:    req.PriceCents,
+		FreeOverCents: req.FreeOverCents.Value,
+		EtaLabel:      strings.TrimSpace(req.EtaLabel),
+		SortOrder:     req.SortOrder,
+		Active:        active,
 	})
 }
 
@@ -79,6 +88,6 @@ func (s *service) Delete(ctx context.Context, id string) error {
 	return s.repo.Delete(ctx, id)
 }
 
-func (s *service) Rate(ctx context.Context, code string) (int64, bool, error) {
+func (s *service) Rate(ctx context.Context, code string) (int64, int64, bool, error) {
 	return s.repo.RateByCode(ctx, code)
 }

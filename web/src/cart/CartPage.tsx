@@ -6,6 +6,7 @@ import { Masthead } from '../components/Masthead'
 import { Skeleton } from '../components/Skeleton'
 import { Button } from '../components/Button'
 import { RecommendationsRail } from './RecommendationsRail'
+import { FreeShippingNote } from './FreeShippingNote'
 
 function Notice({ text }: { text: string }) {
   return (
@@ -203,9 +204,7 @@ export function CartPage() {
             >
               {formatPrice(cart.total)}
             </p>
-            <p className="text-xs text-ink-faint mt-3">
-              Shipping calculated at checkout.
-            </p>
+            <FreeShippingNote subtotalCents={cart.total} className="mt-3" />
           </div>
 
           <div className="flex flex-col gap-3">

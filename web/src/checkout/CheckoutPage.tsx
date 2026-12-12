@@ -32,6 +32,7 @@ import { mapPaymentError, mapStripeError } from '../payment/errors'
 import { useDemoMode } from '../lib/useDemoMode'
 import { validateCheckout } from './validate'
 import type { CheckoutFormState } from './validate'
+import { shippingCost } from '../lib/shipping'
 
 type FormState = CheckoutFormState
 
@@ -245,7 +246,8 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
 
   const shipping = deliveryOptions.find((o) => o.code === form.shipping_method) ?? null
   const subtotal = cart?.total ?? 0
-  const total = subtotal + (shipping?.price_cents ?? 0)
+  const shippingCents = shipping ? shippingCost(shipping, subtotal) : 0
+  const total = subtotal + shippingCents
 
   // Default the shipping selection to the first available option when the
   // current one isn't offered (e.g. an admin removed the seeded 'standard').
@@ -559,6 +561,8 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
               )}
               {deliveryOptions.map((opt) => {
                 const active = form.shipping_method === opt.code
+                const cost = shippingCost(opt, subtotal)
+                const freeOver = opt.free_over_cents
                 return (
                   <label
                     key={opt.id}
@@ -580,10 +584,25 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
                       />
                       <div>
                         <p className="text-ink">{opt.label}</p>
-                        <p className="text-xs text-ink-faint mt-0.5">{opt.eta_label}</p>
+                        <p className="text-xs text-ink-faint mt-0.5">
+                          {opt.eta_label}
+                          {freeOver != null && cost > 0 && (
+                            <>
+                              {opt.eta_label ? ' · ' : ''}Free on orders of{' '}
+                              <span className="tnum">{formatPrice(freeOver)}</span> or more
+                            </>
+                          )}
+                        </p>
                       </div>
                     </div>
-                    <span className="tnum text-ink">{formatPrice(opt.price_cents)}</span>
+                    {cost === 0 && opt.price_cents > 0 ? (
+                      <span className="shrink-0 text-right">
+                        <s className="tnum text-xs text-ink-faint mr-2">{formatPrice(opt.price_cents)}</s>
+                        <span className="text-positive font-medium">Free</span>
+                      </span>
+                    ) : (
+                      <span className="tnum text-ink shrink-0">{formatPrice(cost)}</span>
+                    )}
                   </label>
                 )
               })}
@@ -687,7 +706,9 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
               <dt className="text-ink-soft">
                 Shipping{shipping ? ` (${shipping.label.toLowerCase()})` : ''}
               </dt>
-              <dd className="tnum text-ink">{formatPrice(shipping?.price_cents ?? 0)}</dd>
+              <dd className="tnum text-ink">
+                {shipping && shippingCents === 0 ? 'Free' : formatPrice(shippingCents)}
+              </dd>
             </div>
             <div className="flex justify-between pt-4 mt-2 border-t border-rule items-baseline">
               <dt className="uc-tight text-[0.7rem] text-ink-faint">Total</dt>

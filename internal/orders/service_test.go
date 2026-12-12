@@ -171,6 +171,84 @@ func TestCheckout_PriceChangedTriggersConflict(t *testing.T) {
 	assert.ErrorIs(t, err, ErrStockChanged)
 }
 
+func TestShippingCost(t *testing.T) {
+	standard := shippingRate{priceCents: 500, freeOverCents: 5000}
+	express := shippingRate{priceCents: 1500}
+	cases := []struct {
+		name     string
+		rate     shippingRate
+		subtotal int64
+		want     int64
+	}{
+		{"one cent under the threshold pays", standard, 4999, 500},
+		{"exactly the threshold is free", standard, 5000, 0},
+		{"over the threshold is free", standard, 12000, 0},
+		{"no threshold always pays", express, 100000, 1500},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			assert.Equal(t, c.want, shippingCost(c.rate, c.subtotal))
+		})
+	}
+}
+
+// cartOf builds a one-line cart and a repo that has the product locked at the
+// same price, so checkout succeeds with subtotal = price * qty.
+func cartOf(price int64, qty int) (*stubRepo, *stubCart) {
+	productID := uuid.New()
+	repo := newStubRepo()
+	repo.products[productID] = LockedProduct{ID: productID, Name: "Widget", Price: price, Stock: qty + 5}
+	carts := &stubCart{
+		cartID: uuid.New(),
+		items: []cart.CartItemDetail{{
+			ID: uuid.New(), ProductID: productID, ProductPrice: price, Quantity: qty, Stock: qty + 5,
+		}},
+	}
+	return repo, carts
+}
+
+func TestCheckout_FreeStandardShippingFromThreshold(t *testing.T) {
+	for _, c := range []struct {
+		method       string
+		price        int64
+		wantShipping int64
+	}{
+		{ShippingStandard, 2499, 500}, // 4998
+		{ShippingStandard, 2500, 0},   // 5000
+		{ShippingExpress, 2500, 1500}, // express has no threshold
+	} {
+		repo, carts := cartOf(c.price, 2)
+		req := validRequest()
+		req.ShippingMethod = c.method
+		uid := uuid.New()
+		resp, err := newTestService(t, repo, carts).Checkout(context.Background(), &uid, nil, req)
+		require.NoError(t, err)
+		assert.Equal(t, c.wantShipping, resp.Order.ShippingCents, "%s on %d", c.method, 2*c.price)
+		assert.Equal(t, 2*c.price+c.wantShipping, resp.Order.TotalCents)
+	}
+}
+
+type stubRater struct{ price, freeOver int64 }
+
+func (r stubRater) Rate(context.Context, string) (int64, int64, bool, error) {
+	return r.price, r.freeOver, true, nil
+}
+
+func TestCheckout_UsesRaterThreshold(t *testing.T) {
+	enc, err := crypto.NewEncryptor(testHexKey)
+	require.NoError(t, err)
+	for _, c := range []struct {
+		subtotalPrice, wantShipping int64
+	}{{2999, 700}, {3000, 0}} {
+		repo, carts := cartOf(c.subtotalPrice, 1)
+		svc := NewService(repo, carts, enc, PassthroughGeocoder{}, nil, nil, nil, stubRater{price: 700, freeOver: 3000})
+		uid := uuid.New()
+		resp, err := svc.Checkout(context.Background(), &uid, nil, validRequest())
+		require.NoError(t, err)
+		assert.Equal(t, c.wantShipping, resp.Order.ShippingCents)
+	}
+}
+
 func TestCheckout_SuccessCreatesEncryptedOrder(t *testing.T) {
 	productID := uuid.New()
 	repo := newStubRepo()

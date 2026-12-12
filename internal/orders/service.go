@@ -18,19 +18,36 @@ import (
 	"github.com/IbrahimmSenn/stora-ecommerce/internal/metrics"
 )
 
-// shippingRates is the built-in fallback used when no ShippingRater is wired
-// (e.g. in unit tests). In production the delivery service is the source of
-// truth and these two seeded codes mirror its seed rows.
-var shippingRates = map[string]int64{
-	ShippingStandard: 500,
-	ShippingExpress:  1500,
+// shippingRate is a method's price and the subtotal at which it becomes free
+// (0 = never).
+type shippingRate struct {
+	priceCents    int64
+	freeOverCents int64
 }
 
-// ShippingRater resolves a shipping method code to its cost in cents. ok is
-// false for an unknown or inactive method. Implemented by the delivery service
-// and injected from main.go (consumer-side interface, like Refunder).
+// shippingRates is the built-in fallback used when no ShippingRater is wired
+// (e.g. in unit tests). In production the delivery service is the source of
+// truth and these two seeded codes mirror its rows.
+var shippingRates = map[string]shippingRate{
+	ShippingStandard: {priceCents: 500, freeOverCents: 5000},
+	ShippingExpress:  {priceCents: 1500},
+}
+
+// ShippingRater resolves a shipping method code to its price and free-shipping
+// threshold in cents (0 = none). ok is false for an unknown or inactive
+// method. Implemented by the delivery service and injected from main.go
+// (consumer-side interface, like Refunder).
 type ShippingRater interface {
-	Rate(ctx context.Context, code string) (cents int64, ok bool, err error)
+	Rate(ctx context.Context, code string) (priceCents, freeOverCents int64, ok bool, err error)
+}
+
+// shippingCost is what the customer pays for a method on an order with the
+// given subtotal.
+func shippingCost(rate shippingRate, subtotalCents int64) int64 {
+	if rate.freeOverCents > 0 && subtotalCents >= rate.freeOverCents {
+		return 0
+	}
+	return rate.priceCents
 }
 
 type Service interface {
@@ -168,25 +185,25 @@ func NewService(repo Repository, carts cart.Service, encryptor *crypto.Encryptor
 	return s
 }
 
-// resolveShipping returns the cost for a shipping method code. It uses the
+// resolveShipping returns the rate for a shipping method code. It uses the
 // injected ShippingRater (delivery service) when present, falling back to the
-// built-in flat rates otherwise. Unknown/inactive methods yield ErrInvalidShipping.
-func (s *service) resolveShipping(ctx context.Context, code string) (int64, error) {
+// built-in rates otherwise. Unknown/inactive methods yield ErrInvalidShipping.
+func (s *service) resolveShipping(ctx context.Context, code string) (shippingRate, error) {
 	if s.rater != nil {
-		cents, ok, err := s.rater.Rate(ctx, code)
+		price, freeOver, ok, err := s.rater.Rate(ctx, code)
 		if err != nil {
-			return 0, fmt.Errorf("resolve shipping rate: %w", err)
+			return shippingRate{}, fmt.Errorf("resolve shipping rate: %w", err)
 		}
 		if !ok {
-			return 0, ErrInvalidShipping
+			return shippingRate{}, ErrInvalidShipping
 		}
-		return cents, nil
+		return shippingRate{priceCents: price, freeOverCents: freeOver}, nil
 	}
-	cents, ok := shippingRates[code]
+	rate, ok := shippingRates[code]
 	if !ok {
-		return 0, ErrInvalidShipping
+		return shippingRate{}, ErrInvalidShipping
 	}
-	return cents, nil
+	return rate, nil
 }
 
 func (s *service) Checkout(ctx context.Context, userID *uuid.UUID, guestID *uuid.UUID, req CheckoutRequest) (*OrderResponse, error) {
@@ -244,7 +261,7 @@ func (s *service) checkout(ctx context.Context, userID *uuid.UUID, guestID *uuid
 		log.Printf("orders: address override used: %v", geocodeErr)
 	}
 
-	shippingCents, err := s.resolveShipping(ctx, req.ShippingMethod)
+	rate, err := s.resolveShipping(ctx, req.ShippingMethod)
 	if err != nil {
 		return nil, err
 	}
@@ -261,7 +278,6 @@ func (s *service) checkout(ctx context.Context, userID *uuid.UUID, guestID *uuid
 		UserID:         userID,
 		GuestSessionID: guestID,
 		Status:         StatusPendingPayment,
-		ShippingCents:  shippingCents,
 		ShippingMethod: req.ShippingMethod,
 	}
 	var items []OrderItem
@@ -308,8 +324,11 @@ func (s *service) checkout(ctx context.Context, userID *uuid.UUID, guestID *uuid
 		}
 		row.EmailEnc = emailEnc
 		row.PhoneEnc = phoneEnc
+		// Priced from the locked subtotal, so the free-shipping threshold is
+		// judged on the same figures the customer is charged for.
 		row.SubtotalCents = subtotal
-		row.TotalCents = subtotal + shippingCents
+		row.ShippingCents = shippingCost(rate, subtotal)
+		row.TotalCents = subtotal + row.ShippingCents
 
 		if err := tx.CreateOrder(ctx, row); err != nil {
 			return err

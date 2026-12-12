@@ -142,3 +142,20 @@ func TestEmailConsumer_OrderLoadErrorPropagates(t *testing.T) {
 	assert.Contains(t, err.Error(), "db down")
 	assert.Empty(t, mail.calls)
 }
+
+func TestConfirmationBody_FreeShippingAndEscaping(t *testing.T) {
+	o := makeOrder(uuid.New())
+	o.Order.ShippingCents = 0
+	o.Items[0].ProductName = "Tom & Jerry <b>"
+	o.Address.City = `<a href="https://evil.example">Click</a>`
+
+	body := buildConfirmationBody(o)
+	assert.Contains(t, body, `<td style="text-align:right">Free</td>`)
+	assert.Contains(t, body, "Tom &amp; Jerry &lt;b&gt;")
+	assert.Contains(t, body, "&lt;a href=&#34;https://evil.example&#34;&gt;Click&lt;/a&gt;")
+	assert.NotContains(t, body, "<a href")
+}
+
+func TestConfirmationBody_PaidShipping(t *testing.T) {
+	assert.Contains(t, buildConfirmationBody(makeOrder(uuid.New())), `<td style="text-align:right">$5.00</td>`)
+}

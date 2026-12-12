@@ -4,17 +4,19 @@ import { Masthead } from '../components/Masthead'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { api, ApiError, formatPrice, type DeliveryOption } from '../lib/api'
+import { forgetDeliveryOptions } from '../cart/useFreeShippingOffer'
 
 type FormState = {
   code: string
   label: string
   price: string // dollars, converted to cents on submit
+  free_over: string // dollars; empty = never free
   eta_label: string
   sort_order: string
   active: boolean
 }
 
-const blank: FormState = { code: '', label: '', price: '', eta_label: '', sort_order: '0', active: true }
+const blank: FormState = { code: '', label: '', price: '', free_over: '', eta_label: '', sort_order: '0', active: true }
 
 export function AdminDeliveryPage() {
   const [options, setOptions] = useState<DeliveryOption[]>([])
@@ -56,6 +58,7 @@ export function AdminDeliveryPage() {
       code: o.code,
       label: o.label,
       price: (o.price_cents / 100).toFixed(2),
+      free_over: o.free_over_cents != null ? (o.free_over_cents / 100).toFixed(2) : '',
       eta_label: o.eta_label,
       sort_order: String(o.sort_order),
       active: o.active,
@@ -71,6 +74,14 @@ export function AdminDeliveryPage() {
       setFormError('Label and a non-negative price are required.')
       return
     }
+    let freeOverCents: number | null = null
+    if (form.free_over.trim() !== '') {
+      freeOverCents = Math.round(parseFloat(form.free_over) * 100)
+      if (Number.isNaN(freeOverCents) || freeOverCents <= 0) {
+        setFormError('The free-shipping amount must be more than $0. Leave it empty if this option is never free.')
+        return
+      }
+    }
     if (!editId && !form.code.trim()) {
       setFormError('A code is required.')
       return
@@ -81,6 +92,7 @@ export function AdminDeliveryPage() {
       const common = {
         label: form.label.trim(),
         price_cents: cents,
+        free_over_cents: freeOverCents,
         eta_label: form.eta_label.trim(),
         sort_order: parseInt(form.sort_order, 10) || 0,
         active: form.active,
@@ -90,6 +102,7 @@ export function AdminDeliveryPage() {
       } else {
         await api.adminCreateDeliveryOption({ code: form.code.trim(), ...common })
       }
+      forgetDeliveryOptions()
       resetForm()
       await refresh()
     } catch (err) {
@@ -106,6 +119,7 @@ export function AdminDeliveryPage() {
     setRowBusyId(o.id)
     try {
       await api.adminDeleteDeliveryOption(o.id)
+      forgetDeliveryOptions()
       if (editId === o.id) resetForm()
       await refresh()
     } catch (err) {
@@ -152,6 +166,16 @@ export function AdminDeliveryPage() {
             step="0.01"
             value={form.price}
             onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+          />
+          <Field
+            label="Free on orders from (USD)"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="e.g. 50.00"
+            value={form.free_over}
+            onChange={(e) => setForm((f) => ({ ...f, free_over: e.target.value }))}
+            hint="Orders with at least this subtotal get this option free. Leave empty if it's never free."
           />
           <Field
             label="Estimated delivery"
@@ -221,6 +245,12 @@ export function AdminDeliveryPage() {
                 <p className="text-xs text-ink-faint mt-0.5">
                   <span className="tnum">{o.code}</span>
                   {o.eta_label ? ` · ${o.eta_label}` : ''}
+                  {o.free_over_cents != null && (
+                    <>
+                      {' · free from '}
+                      <span className="tnum">{formatPrice(o.free_over_cents)}</span>
+                    </>
+                  )}
                 </p>
               </div>
               <div className="flex items-center gap-4">

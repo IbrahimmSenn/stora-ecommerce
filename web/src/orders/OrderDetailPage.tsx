@@ -240,7 +240,7 @@ export function OrderDetailPage() {
         </ul>
         <dl className="mt-6 ml-auto max-w-xs space-y-2 text-sm">
           <Row label="Subtotal" value={formatPrice(order.subtotal_cents)} />
-          <Row label="Shipping" value={formatPrice(order.shipping_cents)} />
+          <Row label="Shipping" value={order.shipping_cents === 0 ? 'Free' : formatPrice(order.shipping_cents)} />
           <div className="flex justify-between pt-4 mt-2 border-t border-rule items-baseline">
             <dt className="uc-tight text-[0.7rem] text-ink-faint">Total</dt>
             <dd

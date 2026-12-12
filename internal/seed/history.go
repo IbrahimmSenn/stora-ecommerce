@@ -239,6 +239,8 @@ func seedOrders(ctx context.Context, db *pgxpool.Pool, enc *crypto.Encryptor, rn
 		shipping, method := int64(500), "standard"
 		if rng.Float64() < 0.25 {
 			shipping, method = 1500, "express"
+		} else if subtotal >= 5000 {
+			shipping = 0 // standard ships free from $50, as in migration 000043
 		}
 
 		tag, err := db.Exec(ctx,

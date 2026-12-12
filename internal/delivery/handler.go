@@ -92,14 +92,35 @@ func (h *Handler) writeMutationErr(w http.ResponseWriter, err error) {
 	var ve validator.ValidationErrors
 	switch {
 	case errors.As(err, &ve):
-		response.Error(w, http.StatusBadRequest, "label and a non-negative price are required")
-	case errors.Is(err, ErrInvalidCode):
-		response.Error(w, http.StatusBadRequest, ErrInvalidCode.Error())
+		response.Error(w, http.StatusBadRequest, validationMessage(ve))
+	case errors.Is(err, ErrInvalidCode), errors.Is(err, ErrInvalidFreeOver), errors.Is(err, ErrFreeOverMissing):
+		response.Error(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, ErrCodeExists):
 		response.Error(w, http.StatusConflict, "a delivery option with that code already exists")
 	case errors.Is(err, ErrNotFound):
 		response.Error(w, http.StatusNotFound, "delivery option not found")
 	default:
 		response.Error(w, http.StatusInternalServerError, "internal server error")
+	}
+}
+
+// validationMessage names the field that failed, so the admin knows what to fix.
+func validationMessage(ve validator.ValidationErrors) string {
+	if len(ve) == 0 {
+		return "invalid delivery option"
+	}
+	switch ve[0].Field() {
+	case "Code":
+		return "code is required and must be at most 40 characters"
+	case "Label":
+		return "label is required and must be at most 100 characters"
+	case "PriceCents":
+		return "price_cents must be 0 or more"
+	case "FreeOverCents":
+		return ErrInvalidFreeOver.Error()
+	case "EtaLabel":
+		return "eta_label must be at most 100 characters"
+	default:
+		return "invalid value for " + ve[0].Field()
 	}
 }

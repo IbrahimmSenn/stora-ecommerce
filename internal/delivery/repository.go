@@ -18,9 +18,9 @@ type Repository interface {
 	Create(ctx context.Context, o DeliveryOption) (*DeliveryOption, error)
 	Update(ctx context.Context, id string, o DeliveryOption) (*DeliveryOption, error)
 	Delete(ctx context.Context, id string) error
-	// RateByCode returns the price for an active option with the given code.
-	// ok is false when no active option matches.
-	RateByCode(ctx context.Context, code string) (cents int64, ok bool, err error)
+	// RateByCode returns the price and free-shipping threshold (0 = none) for
+	// an active option with the given code. ok is false when none matches.
+	RateByCode(ctx context.Context, code string) (priceCents, freeOverCents int64, ok bool, err error)
 }
 
 type postgresRepository struct {
@@ -31,11 +31,11 @@ func NewRepository(db *pgxpool.Pool) Repository {
 	return &postgresRepository{db: db}
 }
 
-const cols = `id, code, label, price_cents, eta_label, sort_order, active, created_at, updated_at`
+const cols = `id, code, label, price_cents, free_over_cents, eta_label, sort_order, active, created_at, updated_at`
 
 func scanOption(row pgx.Row) (*DeliveryOption, error) {
 	var o DeliveryOption
-	if err := row.Scan(&o.ID, &o.Code, &o.Label, &o.PriceCents, &o.EtaLabel,
+	if err := row.Scan(&o.ID, &o.Code, &o.Label, &o.PriceCents, &o.FreeOverCents, &o.EtaLabel,
 		&o.SortOrder, &o.Active, &o.CreatedAt, &o.UpdatedAt); err != nil {
 		return nil, err
 	}
@@ -67,10 +67,10 @@ func (r *postgresRepository) List(ctx context.Context, activeOnly bool) ([]Deliv
 }
 
 func (r *postgresRepository) Create(ctx context.Context, o DeliveryOption) (*DeliveryOption, error) {
-	q := `INSERT INTO delivery_options (code, label, price_cents, eta_label, sort_order, active)
-		VALUES ($1, $2, $3, $4, $5, $6) RETURNING ` + cols
+	q := `INSERT INTO delivery_options (code, label, price_cents, free_over_cents, eta_label, sort_order, active)
+		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ` + cols
 	created, err := scanOption(r.db.QueryRow(ctx, q,
-		o.Code, o.Label, o.PriceCents, o.EtaLabel, o.SortOrder, o.Active))
+		o.Code, o.Label, o.PriceCents, o.FreeOverCents, o.EtaLabel, o.SortOrder, o.Active))
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == uniqueViolation {
@@ -83,10 +83,10 @@ func (r *postgresRepository) Create(ctx context.Context, o DeliveryOption) (*Del
 
 func (r *postgresRepository) Update(ctx context.Context, id string, o DeliveryOption) (*DeliveryOption, error) {
 	q := `UPDATE delivery_options
-		SET label = $2, price_cents = $3, eta_label = $4, sort_order = $5, active = $6, updated_at = NOW()
+		SET label = $2, price_cents = $3, free_over_cents = $4, eta_label = $5, sort_order = $6, active = $7, updated_at = NOW()
 		WHERE id = $1 RETURNING ` + cols
 	updated, err := scanOption(r.db.QueryRow(ctx, q,
-		id, o.Label, o.PriceCents, o.EtaLabel, o.SortOrder, o.Active))
+		id, o.Label, o.PriceCents, o.FreeOverCents, o.EtaLabel, o.SortOrder, o.Active))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
@@ -107,15 +107,16 @@ func (r *postgresRepository) Delete(ctx context.Context, id string) error {
 	return nil
 }
 
-func (r *postgresRepository) RateByCode(ctx context.Context, code string) (int64, bool, error) {
-	var cents int64
+func (r *postgresRepository) RateByCode(ctx context.Context, code string) (int64, int64, bool, error) {
+	var price, freeOver int64
 	err := r.db.QueryRow(ctx,
-		`SELECT price_cents FROM delivery_options WHERE code = $1 AND active = true`, code).Scan(&cents)
+		`SELECT price_cents, COALESCE(free_over_cents, 0) FROM delivery_options WHERE code = $1 AND active = true`,
+		code).Scan(&price, &freeOver)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, false, nil
+		return 0, 0, false, nil
 	}
 	if err != nil {
-		return 0, false, fmt.Errorf("rate by code: %w", err)
+		return 0, 0, false, fmt.Errorf("rate by code: %w", err)
 	}
-	return cents, true, nil
+	return price, freeOver, true, nil
 }
