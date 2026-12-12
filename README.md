@@ -196,7 +196,7 @@ erDiagram
 | `cd web && npm test` | 74 frontend unit tests (Vitest) |
 | `cd web && npm run e2e` | Browser tests on the running stack: a guest checkout and admin review moderation (needs `stripe listen`) |
 
-Running tests on your machine needs Go 1.25, Node 22, and the test browser once: `cd web && npx playwright install chromium`. Integration tests against a real PostgreSQL run in CI; to run them locally:
+Running tests on your machine needs Go 1.26, Node 22, and the test browser once: `cd web && npx playwright install chromium`. Integration tests against a real PostgreSQL run in CI; to run them locally:
 
 ```bash
 TEST_DATABASE_URL=postgres://admin:secret@localhost:5433/mystore?sslmode=disable \

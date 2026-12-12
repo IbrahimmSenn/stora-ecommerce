@@ -34,7 +34,7 @@ FROM builder AS test
 RUN go vet ./... && go test ./... -count=1
 
 # --- Run stage ---
-FROM alpine:3.20
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates wget
 
