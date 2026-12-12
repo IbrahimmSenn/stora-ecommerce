@@ -74,7 +74,7 @@ export function ReviewsSection({ productId }: { productId: string }) {
           Reviews
         </span>
         <h2 id="reviews-heading" className="font-display text-[clamp(1.5rem,3vw,2rem)] leading-tight text-ink font-bold">
-          What buyers say.
+          Customer reviews
         </h2>
       </header>
 
@@ -119,7 +119,7 @@ export function ReviewsSection({ productId }: { productId: string }) {
           )}
 
           {loading && !data ? (
-            <p className="text-sm text-ink-soft">Loading.</p>
+            <p className="text-sm text-ink-soft">Loading reviews…</p>
           ) : total === 0 ? (
             <p className="text-sm text-ink-soft">
               No reviews yet. Bought this? Be the first to review it.
@@ -358,7 +358,7 @@ function ReviewForm({
         disabled={submitting}
         className="bg-accent hover:bg-accent-soft text-on-accent transition-colors px-5 py-2.5 text-sm self-start disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
-        {submitting ? 'Submitting.' : 'Submit review'}
+        {submitting ? 'Submitting…' : 'Submit review'}
       </button>
     </form>
   )

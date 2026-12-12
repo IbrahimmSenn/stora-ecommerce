@@ -38,7 +38,7 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
                   </span>
                 )}
               </div>
-              <span className="text-sm font-medium text-ink text-center leading-tight group-hover:text-primary transition-colors">
+              <span className="text-sm font-medium text-ink text-center leading-tight group-hover:text-link transition-colors">
                 {c.name}
               </span>
             </Link>

@@ -32,7 +32,7 @@ export function CategoryBar() {
     `shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-sm transition-colors ${
       isActive
         ? 'bg-on-primary text-primary font-medium'
-        : 'text-on-primary/85 hover:bg-on-primary/15 hover:text-on-primary'
+        : 'text-on-primary/90 hover:bg-on-primary/15 hover:text-on-primary'
     }`
 
   return (

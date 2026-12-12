@@ -7,6 +7,11 @@ import { Masthead } from '../components/Masthead'
 import { useAuth } from '../auth/useAuth'
 import { StatusBadge, formatStatus } from './OrderStatus'
 import { OrderItemReview } from './OrderItemReview'
+import { Seo } from '../components/Seo'
+import { countryName } from '../lib/countries'
+
+const DESCRIPTION =
+  'Your Stora order: items, prices, shipping method, delivery address, payment status and estimated delivery date, with your order number for any support request.'
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -120,7 +125,8 @@ export function OrderDetailPage() {
   if (loading) {
     return (
       <Page width="max-w-4xl">
-        <Masthead eyebrow="Order" title="Loading." />
+        <Seo title={isConfirmation ? 'Order confirmation' : 'Order details'} description={DESCRIPTION} noindex />
+        <Masthead eyebrow="Order" title="Loading your order…" />
       </Page>
     )
   }
@@ -128,18 +134,21 @@ export function OrderDetailPage() {
   if (error) {
     return (
       <Page width="max-w-4xl">
-        <Masthead eyebrow="Order" title="Couldn't load." caption={error} />
+        <Seo title={isConfirmation ? 'Order confirmation' : 'Order details'} description={DESCRIPTION} noindex />
+        <Masthead eyebrow="Order" title="We couldn't load this order" caption={error} />
         <Link
           to="/orders"
           className="text-sm text-ink underline underline-offset-4 decoration-rule-strong hover:decoration-accent hover:text-accent transition-colors"
         >
-          Back to all orders.
+          Back to all orders
         </Link>
       </Page>
     )
   }
 
-  if (!data) return null
+  if (!data) {
+    return <Seo title={isConfirmation ? 'Order confirmation' : 'Order details'} description={DESCRIPTION} noindex />
+  }
 
   const { order, items, address } = data
   const cancellable = order.status === 'pending_payment' || order.status === 'paid'
@@ -150,10 +159,11 @@ export function OrderDetailPage() {
 
   return (
     <Page width="max-w-4xl">
+      <Seo title={isConfirmation ? 'Order confirmation' : 'Order details'} description={DESCRIPTION} noindex />
       {isConfirmation ? (
         <Masthead
           eyebrow={order.status === 'paid' ? 'Payment received' : 'Order placed'}
-          title="Thank you."
+          title="Thank you for your order"
           caption={
             order.status === 'paid'
               ? "Your payment went through. We'll email a receipt shortly."
@@ -269,7 +279,7 @@ export function OrderDetailPage() {
           <br />
           {address.city}, {address.region} {address.postal_code}
           <br />
-          {address.country}
+          {countryName(address.country)}
         </address>
       </section>
 
@@ -311,7 +321,7 @@ export function OrderDetailPage() {
             className="text-sm text-ink-soft hover:text-accent underline underline-offset-4 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {cancelling
-              ? 'Cancelling.'
+              ? 'Cancelling…'
               : `Cancel this order (${formatStatus(order.status).toLowerCase()}).`}
           </button>
           <p className="mt-3 text-xs text-ink-faint max-w-md">

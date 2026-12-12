@@ -5,6 +5,10 @@ import { Masthead } from '../components/Masthead'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { api, ApiError } from '../lib/api'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Forgot your Stora password? Enter the email address on your account and we will send you a secure link to choose a new password. The link expires in an hour.'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -29,9 +33,10 @@ export function ForgotPasswordPage() {
   if (sent) {
     return (
       <Page width="max-w-md">
+        <Seo title="Reset your password" description={DESCRIPTION} noindex />
         <Masthead
           eyebrow="Recover"
-          title="Check your inbox."
+          title="Check your inbox"
           caption={
             <>
               If an account exists for <span className="text-ink">{email}</span>,
@@ -40,7 +45,7 @@ export function ForgotPasswordPage() {
           }
         />
         <Link to="/login" className="text-sm text-ink-soft hover:text-ink">
-          Back to log in.
+          Back to sign in
         </Link>
       </Page>
     )
@@ -48,9 +53,10 @@ export function ForgotPasswordPage() {
 
   return (
     <Page width="max-w-md">
+      <Seo title="Reset your password" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Recover"
-        title="Reset password."
+        title="Reset your password"
         caption="Enter the email tied to your account. If we find it, we'll send a one-time link."
       />
 
@@ -68,10 +74,10 @@ export function ForgotPasswordPage() {
 
         <div className="flex items-center gap-6">
           <Button type="submit" disabled={busy}>
-            {busy ? 'Sending.' : 'Send reset link'}
+            {busy ? 'Sending…' : 'Send reset link'}
           </Button>
           <Link to="/login" className="text-sm text-ink-soft hover:text-ink">
-            Back to log in.
+            Back to sign in
           </Link>
         </div>
       </form>

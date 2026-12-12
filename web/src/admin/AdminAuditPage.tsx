@@ -24,7 +24,7 @@ export function AdminAuditPage() {
     <Page width="max-w-5xl">
       <Masthead
         eyebrow="Accountability"
-        title="Audit log."
+        title="Audit log"
         caption="Every staff mutation, with who did it and the result."
       />
 
@@ -36,7 +36,7 @@ export function AdminAuditPage() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-ink-soft">Loading.</p>
+        <p className="text-sm text-ink-soft">Loading audit log…</p>
       ) : entries.length === 0 ? (
         <p className="text-sm text-ink-faint">No actions recorded yet.</p>
       ) : (

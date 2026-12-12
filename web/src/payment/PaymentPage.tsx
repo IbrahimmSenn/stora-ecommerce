@@ -16,6 +16,10 @@ import { useTheme } from '../lib/theme'
 import { useDemoMode } from '../lib/useDemoMode'
 import { getStripe, stripeAppearance } from './stripe'
 import { mapPaymentError, mapStripeError } from './errors'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Complete the payment for your Stora order with a card through Stripe. Your card details go straight to Stripe and are never stored on the Stora servers at all.'
 
 export function PaymentPage() {
   const { id } = useParams<{ id: string }>()
@@ -88,35 +92,38 @@ export function PaymentPage() {
 
   if (loading) {
     return (
-      <Page width="max-w-6xl">
-        <Masthead eyebrow="Payment" title="Preparing." />
+      <Page>
+        <Seo title="Payment" description={DESCRIPTION} noindex />
+        <Masthead eyebrow="Payment" title="Preparing your payment…" />
       </Page>
     )
   }
 
   if (error || !order || !clientSecret || !pk || !options) {
     return (
-      <Page width="max-w-4xl">
+      <Page>
+        <Seo title="Payment" description={DESCRIPTION} noindex />
         <Masthead
           eyebrow="Payment"
-          title="Couldn't start."
+          title="We couldn't start the payment"
           caption={error ?? 'Could not start payment.'}
         />
         <Link
           to="/cart"
           className="text-sm text-ink underline underline-offset-4 decoration-rule-strong hover:decoration-accent hover:text-accent transition-colors"
         >
-          Back to cart.
+          Back to cart
         </Link>
       </Page>
     )
   }
 
   return (
-    <Page width="max-w-6xl">
+    <Page>
+      <Seo title="Payment" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Payment"
-        title="Complete your order."
+        title="Complete your payment"
         caption={
           <>
             Order <span className="tnum">{order.order.order_number}</span>
@@ -230,7 +237,7 @@ function PayForm({ orderId }: { orderId: string }) {
         disabled={!stripe || submitting}
         className="mt-8 bg-accent text-on-accent hover:bg-accent-soft transition-colors px-7 py-3 text-sm tracking-[0.01em] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
-        {submitting ? 'Processing.' : 'Pay now'}
+        {submitting ? 'Processing…' : 'Pay now'}
       </button>
     </form>
   )

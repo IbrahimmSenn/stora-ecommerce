@@ -133,7 +133,7 @@ export function AdminDeliveryPage() {
     <Page width="max-w-5xl">
       <Masthead
         eyebrow="Fulfilment"
-        title="Delivery options."
+        title="Delivery options"
         caption="Shipping methods and rates offered at checkout."
       />
 
@@ -226,7 +226,7 @@ export function AdminDeliveryPage() {
           <span className="tnum text-ink-faint">{loading ? '—' : `${options.length} total`}</span>
         </h2>
 
-        {loading && <p className="text-sm text-ink-soft">Loading.</p>}
+        {loading && <p className="text-sm text-ink-soft">Loading delivery options…</p>}
         {loadError && <p className="text-sm text-accent mb-4">{loadError}</p>}
         {!loading && options.length === 0 && !loadError && (
           <p className="text-sm text-ink-faint">No delivery options yet.</p>

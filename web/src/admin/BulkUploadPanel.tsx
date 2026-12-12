@@ -108,7 +108,7 @@ export function BulkUploadPanel({ onUploaded }: { onUploaded: () => void }) {
             />
           </label>
           <Button type="button" disabled={busy} onClick={submitJSON}>
-            {busy ? 'Uploading.' : 'Upload JSON'}
+            {busy ? 'Uploading…' : 'Upload JSON'}
           </Button>
         </div>
       ) : (
@@ -127,7 +127,7 @@ export function BulkUploadPanel({ onUploaded }: { onUploaded: () => void }) {
             className="text-sm text-ink-soft file:mr-4 file:border file:border-rule file:bg-transparent file:px-3 file:py-1.5 file:text-ink file:cursor-pointer"
           />
           <Button type="button" disabled={busy} onClick={submitCSV}>
-            {busy ? 'Uploading.' : 'Upload CSV'}
+            {busy ? 'Uploading…' : 'Upload CSV'}
           </Button>
         </div>
       )}

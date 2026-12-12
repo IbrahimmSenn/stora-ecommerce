@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { api, ApiError, type SavedAddress, type SavedAddressInput } from '../lib/api'
+import { COUNTRIES, countryName } from '../lib/countries'
 
 const empty: SavedAddressInput = {
   label: '',
@@ -20,6 +21,7 @@ export function SavedAddresses() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | 'new' | null>(null)
+  const countryId = useId()
   const [form, setForm] = useState<SavedAddressInput>(empty)
   const [busy, setBusy] = useState(false)
 
@@ -52,7 +54,7 @@ export function SavedAddresses() {
       city: a.city,
       region: a.region,
       postal_code: a.postal_code,
-      country: a.country,
+      country: a.country.toUpperCase(),
       is_default: a.is_default,
     })
     setEditing(a.id)
@@ -107,7 +109,7 @@ export function SavedAddresses() {
       {error && <p className="text-sm text-accent" role="alert">{error}</p>}
 
       {loading ? (
-        <p className="text-sm text-ink-soft">Loading.</p>
+        <p className="text-sm text-ink-soft">Loading saved addresses…</p>
       ) : addresses.length === 0 && editing === null ? (
         <p className="text-sm text-ink-faint">No saved addresses yet.</p>
       ) : (
@@ -121,7 +123,7 @@ export function SavedAddresses() {
                   {a.is_default && <span className="uc-tight text-[0.65rem] text-accent ml-2">default</span>}
                 </p>
                 <p className="text-ink-soft">
-                  {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.region} {a.postal_code}, {a.country}
+                  {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.region} {a.postal_code}, {countryName(a.country)}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0 text-xs">
@@ -145,13 +147,29 @@ export function SavedAddresses() {
           <Field label="City" required value={form.city} onChange={set('city')} />
           <Field label="Region / State" required value={form.region} onChange={set('region')} />
           <Field label="Postal code" required value={form.postal_code} onChange={set('postal_code')} />
-          <Field label="Country (2-letter)" required value={form.country} onChange={set('country')} placeholder="US" />
+          <div>
+            <label htmlFor={countryId} className="block uc-tight text-[0.7rem] text-ink-faint mb-2">Country</label>
+            <select
+              id={countryId}
+              required
+              autoComplete="country"
+              value={form.country}
+              onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
+              className="w-full min-h-[calc(2.5rem+1px)] bg-raised border-0 border-b border-rule-strong focus:border-ink px-0 py-2 text-ink transition-colors cursor-pointer"
+              style={{ borderRadius: 0 }}
+            >
+              <option value="">Choose a country</option>
+              {COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>{c.name}</option>
+              ))}
+            </select>
+          </div>
           <label className="flex items-center gap-2 text-sm text-ink-soft sm:col-span-2">
             <input type="checkbox" checked={!!form.is_default} onChange={(e) => setForm((f) => ({ ...f, is_default: e.target.checked }))} />
             Make this my default address
           </label>
           <div className="flex gap-3 sm:col-span-2">
-            <Button type="submit" disabled={busy}>{busy ? 'Saving.' : 'Save address'}</Button>
+            <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</Button>
             <button type="button" onClick={() => setEditing(null)} className="text-sm text-ink-faint hover:text-ink cursor-pointer">Cancel</button>
           </div>
         </form>

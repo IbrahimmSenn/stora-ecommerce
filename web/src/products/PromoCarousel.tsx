@@ -3,7 +3,9 @@
  * Each slide features one on-sale product: photo, name, discount badge, sale
  * price, and a CTA to the product. Slides cycle through brand colours. User
  * controls: prev/next arrows, play/pause, and dots. Auto-advance pauses when
- * the user pauses and is off entirely under prefers-reduced-motion.
+ * the user pauses, holds while a mouse is over the banner or focus is inside a
+ * slide (so a slide never swaps under the cursor or the focused link), and is
+ * off entirely under prefers-reduced-motion.
  * transform/opacity only; never animates layout.
  */
 import { useEffect, useState } from 'react'
@@ -11,12 +13,15 @@ import { Link } from 'react-router'
 import { formatPrice, discountPercent } from '../lib/api'
 import type { ProductListItem } from '../lib/api'
 import { useReducedMotion } from '../lib/motion'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { ChevronLeft, ChevronRight, Play, Pause } from '../components/icons'
 
+// ring is set on the whole banner, not the slide: the arrows and dots sit
+// outside the slides but are drawn over the active one.
 const THEMES = [
-  { surface: 'bg-primary text-on-primary', cta: 'bg-highlight text-highlight-ink hover:brightness-95' },
-  { surface: 'bg-accent text-on-accent', cta: 'bg-on-accent text-accent hover:brightness-95' },
-  { surface: 'bg-highlight text-highlight-ink', cta: 'bg-primary text-on-primary hover:brightness-110' },
+  { surface: 'bg-primary text-on-primary', ring: '[--focus-ring:var(--color-on-primary)]', cta: 'bg-highlight text-highlight-ink hover:brightness-95' },
+  { surface: 'bg-accent text-on-accent', ring: '[--focus-ring:var(--color-on-accent)]', cta: 'bg-on-accent text-accent hover:brightness-95' },
+  { surface: 'bg-highlight text-highlight-ink', ring: '[--focus-ring:var(--color-highlight-ink)]', cta: 'bg-primary text-on-primary hover:brightness-110' },
 ]
 
 const INTERVAL_MS = 5000
@@ -25,16 +30,21 @@ export function PromoCarousel({ products }: { products: ProductListItem[] }) {
   const reduced = useReducedMotion()
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(!reduced)
+  const [hovered, setHovered] = useState(false)
+  const [focusInSlide, setFocusInSlide] = useState(false)
+  // Below md the slide copy needs the full width, so the arrows join the dots
+  // in the bottom pill instead of sitting on top of the text.
+  const wide = useMediaQuery('(min-width: 48rem)')
 
   const count = products.length
 
   useEffect(() => {
-    if (!playing || reduced || count <= 1) return
+    if (!playing || hovered || focusInSlide || reduced || count <= 1) return
     const t = window.setInterval(() => {
       setIndex((i) => (i + 1) % count)
     }, INTERVAL_MS)
     return () => window.clearInterval(t)
-  }, [playing, reduced, count])
+  }, [playing, hovered, focusInSlide, reduced, count])
 
   if (count === 0) return null
 
@@ -44,7 +54,13 @@ export function PromoCarousel({ products }: { products: ProductListItem[] }) {
     <section
       aria-label="Featured deals"
       aria-roledescription="carousel"
-      className="relative overflow-hidden rounded-lg h-64 md:h-80"
+      className={`relative overflow-hidden rounded-lg h-64 md:h-80 ${THEMES[index % THEMES.length].ring}`}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
+      onFocus={(e) => setFocusInSlide((e.target as HTMLElement).closest('[data-slide]') !== null)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInSlide(false)
+      }}
     >
       {products.map((p, i) => {
         const active = i === index
@@ -53,8 +69,13 @@ export function PromoCarousel({ products }: { products: ProductListItem[] }) {
         return (
           <div
             key={p.id}
+            data-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${count}`}
+            inert={!active}
             aria-hidden={!active}
-            className={`absolute inset-0 grid grid-cols-1 sm:grid-cols-2 items-center gap-4 px-6 md:px-12 ${theme.surface}`}
+            className={`absolute inset-0 grid grid-cols-1 grid-rows-1 sm:grid-cols-2 items-center gap-4 px-6 pb-14 md:px-12 md:pb-0 ${theme.surface}`}
             style={{
               opacity: active ? 1 : 0,
               transform: reduced ? undefined : `translateX(${active ? '0' : '1.5rem'})`,
@@ -108,24 +129,38 @@ export function PromoCarousel({ products }: { products: ProductListItem[] }) {
 
       {count > 1 && (
         <>
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            aria-label="Previous deal"
-            className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/30 text-surface hover:bg-ink/50 transition-colors cursor-pointer"
-          >
-            <ChevronLeft size={20} aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            aria-label="Next deal"
-            className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/30 text-surface hover:bg-ink/50 transition-colors cursor-pointer"
-          >
-            <ChevronRight size={20} aria-hidden />
-          </button>
+          {wide && (
+            <>
+              <button
+                type="button"
+                onClick={() => go(index - 1)}
+                aria-label="Previous deal"
+                className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/50 text-surface hover:bg-ink/65 transition-colors cursor-pointer"
+              >
+                <ChevronLeft size={20} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(index + 1)}
+                aria-label="Next deal"
+                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/50 text-surface hover:bg-ink/65 transition-colors cursor-pointer"
+              >
+                <ChevronRight size={20} aria-hidden />
+              </button>
+            </>
+          )}
 
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-ink/30 px-2.5 py-1.5">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-ink/50 px-2.5 py-1.5 [--focus-ring:var(--color-surface)]">
+            {!wide && (
+              <button
+                type="button"
+                onClick={() => go(index - 1)}
+                aria-label="Previous deal"
+                className="inline-flex h-6 w-6 items-center justify-center text-surface hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                <ChevronLeft size={16} aria-hidden />
+              </button>
+            )}
             {!reduced && (
               <button
                 type="button"
@@ -144,10 +179,20 @@ export function PromoCarousel({ products }: { products: ProductListItem[] }) {
                 aria-label={`Show deal ${i + 1}`}
                 aria-current={i === index}
                 className={`h-2 rounded-full transition-all ${
-                  i === index ? 'w-6 bg-surface' : 'w-2 bg-surface/50 hover:bg-surface/75'
+                  i === index ? 'w-6 bg-surface' : 'w-2 bg-surface/75 hover:bg-surface/90'
                 }`}
               />
             ))}
+            {!wide && (
+              <button
+                type="button"
+                onClick={() => go(index + 1)}
+                aria-label="Next deal"
+                className="inline-flex h-6 w-6 items-center justify-center text-surface hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                <ChevronRight size={16} aria-hidden />
+              </button>
+            )}
           </div>
         </>
       )}

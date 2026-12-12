@@ -12,8 +12,8 @@ const items = [
 
 export function TrustRow({ onDark = false }: { onDark?: boolean }) {
   const labelCls = onDark ? 'text-on-primary' : 'text-ink'
-  const detailCls = onDark ? 'text-on-primary/70' : 'text-ink-soft'
-  const iconCls = onDark ? 'text-on-primary/80' : 'text-primary'
+  const detailCls = onDark ? 'text-on-primary/90' : 'text-ink-soft'
+  const iconCls = onDark ? 'text-on-primary/80' : 'text-link'
 
   return (
     <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">

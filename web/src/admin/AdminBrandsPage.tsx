@@ -59,7 +59,7 @@ export function AdminBrandsPage() {
     <Page width="max-w-5xl">
       <Masthead
         eyebrow="Catalogue"
-        title="Brands."
+        title="Brands"
         caption="The makers and labels behind the products."
       />
 
@@ -80,7 +80,7 @@ export function AdminBrandsPage() {
           {createError && <p className="text-sm text-accent">{createError}</p>}
           <div className="pt-2">
             <Button type="submit" disabled={busy}>
-              {busy ? 'Creating.' : 'Create brand'}
+              {busy ? 'Creating…' : 'Create brand'}
             </Button>
           </div>
         </form>
@@ -99,7 +99,7 @@ export function AdminBrandsPage() {
           </span>
         </h2>
 
-        {loading && <p className="text-sm text-ink-soft">Loading.</p>}
+        {loading && <p className="text-sm text-ink-soft">Loading brands…</p>}
         {loadError && <p className="text-sm text-accent">{loadError}</p>}
         {!loading && brands.length === 0 && !loadError && (
           <p className="text-sm text-ink-faint">No brands yet.</p>

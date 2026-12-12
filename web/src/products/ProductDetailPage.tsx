@@ -13,29 +13,34 @@ import type { ProductDetail, ProductImage } from '../lib/api'
 import { useCart } from '../cart/useCart'
 import { useCartPanel } from '../cart/useCartPanel'
 import { Page } from '../components/Page'
+import { Masthead } from '../components/Masthead'
 import { Seo } from '../components/Seo'
 import { Skeleton } from '../components/Skeleton'
 import { Minus, Plus } from '../components/icons'
 import { StarRating } from '../reviews/StarRating'
 import { ReviewsSection } from '../reviews/ReviewsSection'
 import { RelatedProducts } from './RelatedProducts'
+import { DeliveryReturns } from './DeliveryReturns'
+import { fitMetaDescription } from '../lib/meta'
+
+const NOT_FOUND = 'Product not found.'
 
 function StockSignal({ qty }: { qty: number }) {
   if (qty === 0)
     return (
       <span className="uc-tight text-[0.7rem] text-ink-faint italic">
-        Out of stock.
+        Out of stock
       </span>
     )
   if (qty <= 5)
     return (
       <span className="uc-tight text-[0.7rem] text-accent">
-        Only <span className="tnum">{qty}</span> left.
+        Only <span className="tnum">{qty}</span> left
       </span>
     )
   return (
     <span className="uc-tight text-[0.7rem] text-ink-faint">
-      <span className="tnum">{qty}</span> in stock.
+      <span className="tnum">{qty}</span> in stock
     </span>
   )
 }
@@ -81,7 +86,7 @@ export function ProductDetailPage() {
       .catch((e) => {
         if (cancelled) return
         if (e instanceof ApiError && e.status === 404) {
-          setLoadError('Product not found.')
+          setLoadError(NOT_FOUND)
         } else {
           setLoadError(e instanceof Error ? e.message : 'Could not load product.')
         }
@@ -97,13 +102,14 @@ export function ProductDetailPage() {
   if (loading) {
     return (
       <Page>
+        <Seo title="Loading product" />
         <div
           aria-busy="true"
           aria-label="Loading product"
           className="grid grid-cols-1 md:grid-cols-12 gap-x-10 lg:gap-x-16 gap-y-12"
         >
           <div className="md:col-span-6 lg:col-span-5">
-            <Skeleton className="aspect-[4/5] w-full rounded-none" />
+            <Skeleton className="aspect-square md:aspect-[4/5] w-full rounded-none" />
           </div>
           <div className="md:col-span-6 lg:col-span-7 space-y-4">
             <Skeleton className="h-3 w-24" />
@@ -121,15 +127,26 @@ export function ProductDetailPage() {
   }
 
   if (loadError || !product) {
+    const missing = !loadError || loadError === NOT_FOUND
     return (
       <Page>
-        <Seo title="Product not found" noindex />
-        <div className="flex flex-col gap-6">
-          <p className="text-sm text-accent">{loadError ?? 'Product not found.'}</p>
-          <Link to="/" className="text-sm text-ink underline underline-offset-4 decoration-rule-strong hover:decoration-accent hover:text-accent transition-colors">
-            Back to shop
-          </Link>
-        </div>
+        <Seo
+          title={missing ? 'Product not found' : 'Couldn’t load product'}
+          description="We couldn’t find that product at Stora. It may have been removed or the link may be wrong. Search the shop or browse our categories to find something similar."
+          noindex
+        />
+        <Masthead
+          eyebrow="Product"
+          title={missing ? 'Product not found' : 'We couldn’t load this product'}
+          caption={
+            missing
+              ? 'It may have been removed, or the link may be wrong.'
+              : `${loadError} Check your connection and reload the page.`
+          }
+        />
+        <Link to="/" className="text-sm text-ink underline underline-offset-4 decoration-rule-strong hover:decoration-accent hover:text-accent transition-colors">
+          Back to shop
+        </Link>
       </Page>
     )
   }
@@ -162,17 +179,18 @@ export function ProductDetailPage() {
     }
   }
 
-  const metaDesc = (product.description ?? `${product.name} — available now at Stora.`)
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 157)
+  const productText = (product.description ?? '').replace(/\s+/g, ' ').trim()
+  // Short descriptions get a closing line so the snippet uses its ~160 characters.
+  const metaDesc = fitMetaDescription(
+    `${productText} Buy ${product.name} at Stora with real customer reviews, free shipping offers and secure checkout.`,
+  )
 
   // Product structured data for search-engine rich results.
   const productLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    description: metaDesc,
+    description: productText || metaDesc,
     ...(images[0] && { image: images.map((i) => i.full_url ?? i.url) }),
     ...(product.brand_name && { brand: { '@type': 'Brand', name: product.brand_name } }),
     ...(product.review_count > 0 && {
@@ -192,6 +210,8 @@ export function ProductDetailPage() {
       url: window.location.origin + `/product/${product.id}`,
     },
   }
+
+  const hasSpecs = !!product.brand_name || product.weight_g != null || product.dimensions_cm != null
 
   return (
     <Page>
@@ -234,10 +254,10 @@ export function ProductDetailPage() {
         </span>
       </nav>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-x-10 lg:gap-x-16 gap-y-12">
+      <div className="grid grid-cols-1 md:grid-cols-12 md:grid-rows-[auto_auto_1fr] lg:grid-rows-[auto_1fr] gap-x-10 lg:gap-x-16 gap-y-6">
         {/* Image stack */}
-        <section className="md:col-span-6 lg:col-span-5 flex flex-col gap-4">
-          <div className="aspect-[4/5] bg-sunken overflow-hidden">
+        <section className="md:col-span-6 md:row-span-3 lg:col-span-5 lg:row-span-2 flex flex-col gap-4">
+          <div className="aspect-square md:aspect-[4/5] bg-sunken overflow-hidden">
             {mainImage ? (
               <img
                 key={mainImage.id}
@@ -274,69 +294,31 @@ export function ProductDetailPage() {
           )}
         </section>
 
-        {/* Information */}
-        <section className="md:col-span-6 lg:col-span-4 flex flex-col gap-6">
-          <div>
-            <h1 className="font-display text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight text-ink font-bold">
-              {product.name}
-            </h1>
-            {product.brand_name && (
-              <p className="text-sm text-ink-soft mt-2">{product.brand_name}</p>
-            )}
-            {product.review_count > 0 ? (
-              <a href="#reviews-heading" className="inline-flex mt-3 group/rating">
-                <StarRating
-                  value={product.avg_rating}
-                  size={15}
-                  count={product.review_count}
-                  className="group-hover/rating:[&_*]:text-accent"
-                />
-              </a>
-            ) : (
-              <p className="uc-tight text-[0.7rem] text-ink-faint mt-3">No reviews yet.</p>
-            )}
-          </div>
-
-          {product.description && (
-            <p className="text-ink-soft leading-relaxed whitespace-pre-line">
-              {product.description}
-            </p>
+        {/* Name, brand, rating */}
+        <div className="md:col-span-6 lg:col-span-4">
+          <h1 className="font-display text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight text-ink font-bold">
+            {product.name}
+          </h1>
+          {product.brand_name && (
+            <p className="text-sm text-ink-soft mt-2">{product.brand_name}</p>
           )}
-
-          {(product.brand_name ||
-            product.weight_g != null ||
-            product.dimensions_cm != null) && (
-            <dl className="border-t border-rule pt-6 flex flex-col gap-3 text-sm">
-              {product.brand_name && (
-                <SpecRow label="Brand" value={product.brand_name} />
-              )}
-              {product.weight_g != null && (
-                <SpecRow
-                  label="Weight"
-                  value={
-                    <>
-                      <span className="tnum">{product.weight_g}</span> g
-                    </>
-                  }
-                />
-              )}
-              {product.dimensions_cm != null && (
-                <SpecRow
-                  label="Dimensions"
-                  value={
-                    <>
-                      <span className="tnum">{product.dimensions_cm}</span> cm
-                    </>
-                  }
-                />
-              )}
-            </dl>
+          {product.review_count > 0 ? (
+            <a href="#reviews-heading" className="inline-flex mt-3 group/rating">
+              <StarRating
+                value={product.avg_rating}
+                size={15}
+                count={product.review_count}
+                className="group-hover/rating:[&_*]:text-accent"
+              />
+            </a>
+          ) : (
+            <p className="uc-tight text-[0.7rem] text-ink-faint mt-3">No reviews yet.</p>
           )}
-        </section>
+        </div>
 
-        {/* Sticky purchase column */}
-        <aside className="md:col-span-12 lg:col-span-3 md:sticky md:top-24 md:self-start">
-          <div className="flex flex-col gap-6 border-t border-rule pt-6 lg:border-t-0 lg:pt-0">
+        {/* Buy box: under the name on small screens, sticky right column on desktop */}
+        <aside className="md:col-span-6 lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 lg:self-start">
+          <div className="flex flex-col gap-6">
             {(() => {
               const off = discountPercent(product.price, product.sale_price)
               if (off == null) {
@@ -399,7 +381,7 @@ export function ProductDetailPage() {
               disabled={!inStock || adding}
               className="bg-accent hover:bg-accent-soft text-on-accent transition-colors px-5 py-3 text-sm tracking-[0.01em] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              {adding ? 'Adding.' : inStock ? 'Add to cart' : 'Out of stock'}
+              {adding ? 'Adding…' : inStock ? 'Add to cart' : 'Out of stock'}
             </button>
 
             <StockSignal qty={product.stock_quantity} />
@@ -410,6 +392,8 @@ export function ProductDetailPage() {
               </p>
             )}
 
+            <DeliveryReturns />
+
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -419,6 +403,45 @@ export function ProductDetailPage() {
             </button>
           </div>
         </aside>
+
+        {/* Description and specs — after the buy box on small screens, under the name on desktop */}
+        {(product.description || hasSpecs) && (
+          <section className="md:col-span-6 lg:col-span-4 lg:col-start-6 lg:row-start-2 flex flex-col gap-6 border-t border-rule pt-6 lg:border-t-0 lg:pt-0">
+            {product.description && (
+              <p className="text-ink-soft leading-relaxed whitespace-pre-line">
+                {product.description}
+              </p>
+            )}
+
+            {hasSpecs && (
+              <dl className={`${product.description ? 'border-t border-rule pt-6 ' : ''}flex flex-col gap-3 text-sm`}>
+                {product.brand_name && (
+                  <SpecRow label="Brand" value={product.brand_name} />
+                )}
+                {product.weight_g != null && (
+                  <SpecRow
+                    label="Weight"
+                    value={
+                      <>
+                        <span className="tnum">{product.weight_g}</span> g
+                      </>
+                    }
+                  />
+                )}
+                {product.dimensions_cm != null && (
+                  <SpecRow
+                    label="Dimensions"
+                    value={
+                      <>
+                        <span className="tnum">{product.dimensions_cm}</span> cm
+                      </>
+                    }
+                  />
+                )}
+              </dl>
+            )}
+          </section>
+        )}
       </div>
 
       <RelatedProducts productId={product.id} categoryId={product.category_id} />

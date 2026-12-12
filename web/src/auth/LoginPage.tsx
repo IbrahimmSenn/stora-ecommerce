@@ -73,13 +73,13 @@ export function LoginPage() {
 
   return (
     <Page width="max-w-md">
-      <Seo title="Sign in" description="Sign in to your Stora account to track orders, manage saved addresses, and check out faster." />
+      <Seo title="Sign in" description="Sign in to your Stora account to track your orders, reuse saved delivery addresses, and check out faster. Admin accounts sign in with two-factor authentication." />
       <Masthead
         eyebrow="Account"
-        title="Log in."
+        title="Sign in"
         caption={
           justReset
-            ? 'Password updated. Log in with your new password.'
+            ? 'Password updated. Sign in with your new password.'
             : undefined
         }
       />
@@ -119,7 +119,7 @@ export function LoginPage() {
 
         <div className="flex items-center gap-6 pt-2">
           <Button type="submit" disabled={busy}>
-            {busy ? 'Signing in.' : 'Log in'}
+            {busy ? 'Signing in…' : 'Sign in'}
           </Button>
           <Link
             to="/forgot-password"
@@ -153,7 +153,7 @@ export function LoginPage() {
       <p className="mt-12 text-sm text-ink-soft">
         New here?{' '}
         <Link to="/register" className="text-ink underline underline-offset-4">
-          Create an account.
+          Create an account
         </Link>
       </p>
 

@@ -39,7 +39,7 @@ export function RelatedProducts({
       <header className="flex flex-col gap-1 mb-8">
         <span className="uc-tight text-[0.7rem] text-ink-faint">Related</span>
         <h2 id="related-heading" className="font-display text-[clamp(1.5rem,3vw,2rem)] leading-tight text-ink font-bold">
-          You might also like.
+          You might also like
         </h2>
       </header>
 

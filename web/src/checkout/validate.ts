@@ -1,3 +1,5 @@
+import { isCountryCode } from '../lib/countries'
+
 // Mirrors the server-side validator/v10 rules in
 // internal/orders/model.go — keep these in sync.
 export type CheckoutFormState = {
@@ -38,7 +40,7 @@ export function validateCheckout(
 
   const country = f.country.trim()
   if (!country) e.country = 'Required.'
-  else if (!/^[A-Za-z]{2}$/.test(country)) e.country = 'Two-letter code.'
+  else if (!isCountryCode(country)) e.country = 'Choose a country from the list.'
 
   return e
 }

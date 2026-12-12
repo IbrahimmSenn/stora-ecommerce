@@ -199,7 +199,7 @@ export function NavSearch({ fullWidth = false, prominent = false, onCommit }: Na
               }
             }}
             aria-label="Search"
-            className="shrink-0 inline-flex items-center justify-center px-4 bg-highlight text-highlight-ink hover:brightness-95 transition cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center px-4 bg-highlight text-highlight-ink [--focus-ring:var(--color-highlight-ink)] focus-visible:-outline-offset-4 hover:brightness-95 transition cursor-pointer"
           >
             <Search size={18} strokeWidth={2} aria-hidden />
           </button>
@@ -209,7 +209,7 @@ export function NavSearch({ fullWidth = false, prominent = false, onCommit }: Na
           <ul
             id={listboxId}
             role="listbox"
-            className="absolute left-0 right-0 top-full mt-1 z-40 bg-surface border border-rule rounded-md overflow-hidden shadow-[0_8px_24px_oklch(0.2_0.01_265/0.18)]"
+            className="absolute left-0 right-0 top-full mt-1 z-40 bg-surface border border-rule [--focus-ring:var(--color-link)] rounded-md overflow-hidden shadow-[0_8px_24px_oklch(0.2_0.01_265/0.18)]"
           >
             {suggestions.map((s, i) => {
               const active = i === activeIndex
@@ -244,9 +244,7 @@ export function NavSearch({ fullWidth = false, prominent = false, onCommit }: Na
         className="flex items-center gap-2 border-b"
         style={{
           width: fullWidth ? '100%' : focused || query ? '20rem' : '12rem',
-          borderColor: focused
-            ? 'var(--color-rule-strong)'
-            : 'var(--color-rule)',
+          borderColor: focused ? 'var(--color-ink)' : 'var(--color-rule)',
           transition: fullWidth
             ? 'border-color 180ms var(--ease-out-quart)'
             : 'width var(--duration-med) var(--ease-out-quart), border-color 180ms var(--ease-out-quart)',
@@ -281,7 +279,7 @@ export function NavSearch({ fullWidth = false, prominent = false, onCommit }: Na
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1 z-40 bg-surface border border-rule shadow-[0_8px_24px_oklch(0.18_0.01_25/0.08)]"
+          className="absolute left-0 right-0 top-full mt-1 z-40 bg-surface border border-rule [--focus-ring:var(--color-link)] shadow-[0_8px_24px_oklch(0.18_0.01_25/0.08)]"
         >
           {suggestions.map((s, i) => {
             const active = i === activeIndex

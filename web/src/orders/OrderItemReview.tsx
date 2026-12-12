@@ -113,7 +113,7 @@ export function OrderItemReview({ item }: { item: OrderItem }) {
               disabled={submitting}
               className="bg-accent hover:bg-accent-soft text-on-accent transition-colors px-5 py-2 text-sm self-start disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              {submitting ? 'Submitting.' : 'Submit review'}
+              {submitting ? 'Submitting…' : 'Submit review'}
             </button>
           </form>
         )}

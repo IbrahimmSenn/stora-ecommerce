@@ -8,6 +8,7 @@ import {
   type AdminOrderSummary,
   type OrderResponse,
 } from '../lib/api'
+import { countryName } from '../lib/countries'
 
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
@@ -89,7 +90,7 @@ export function AdminOrdersPage() {
 
   return (
     <Page width="max-w-5xl">
-      <Masthead eyebrow="Operations" title="Orders." caption="Every order across all customers." />
+      <Masthead eyebrow="Operations" title="Orders" caption="Every order across all customers." />
 
       <div className="flex flex-wrap items-center gap-2 mb-8">
         {STATUS_FILTERS.map((f) => (
@@ -111,7 +112,7 @@ export function AdminOrdersPage() {
 
       {error && <p className="text-sm text-accent mb-6" role="alert">{error}</p>}
       {loading ? (
-        <p className="text-sm text-ink-soft">Loading.</p>
+        <p className="text-sm text-ink-soft">Loading orders…</p>
       ) : orders.length === 0 ? (
         <p className="text-sm text-ink-faint">No orders match this filter.</p>
       ) : (
@@ -213,7 +214,7 @@ function OrderDrawer({
           {order.address.recipient_name}<br />
           {order.address.line1}{order.address.line2 ? `, ${order.address.line2}` : ''}<br />
           {order.address.city}, {order.address.region} {order.address.postal_code}<br />
-          {order.address.country}
+          {countryName(order.address.country)}
         </address>
 
         <h3 className="uc-tight text-[0.7rem] text-ink-faint mb-3">Update shipping status</h3>

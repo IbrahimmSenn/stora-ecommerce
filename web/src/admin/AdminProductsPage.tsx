@@ -367,7 +367,7 @@ export function AdminProductsPage() {
     <Page width="max-w-5xl">
       <Masthead
         eyebrow="Catalogue"
-        title="Products."
+        title="Products"
         caption="Create, edit, and remove the products that appear in the storefront."
       />
 
@@ -506,7 +506,7 @@ export function AdminProductsPage() {
           )}
           <div className="pt-2">
             <Button type="submit" disabled={createBusy}>
-              {createBusy ? 'Creating.' : 'Create product'}
+              {createBusy ? 'Creating…' : 'Create product'}
             </Button>
           </div>
         </form>
@@ -528,7 +528,7 @@ export function AdminProductsPage() {
         {loadError && (
           <p className="text-sm text-accent mb-4">{loadError}</p>
         )}
-        {loading && <p className="text-sm text-ink-soft">Loading.</p>}
+        {loading && <p className="text-sm text-ink-soft">Loading products…</p>}
 
         <ul className="divide-y divide-rule">
           {products.map((p) => {
@@ -601,7 +601,7 @@ export function AdminProductsPage() {
                           onClick={() => saveEdit(p.id)}
                           disabled={editBusy}
                         >
-                          {editBusy ? 'Saving.' : 'Save'}
+                          {editBusy ? 'Saving…' : 'Save'}
                         </Button>
                         <Button variant="link" onClick={cancelEdit}>
                           Cancel
@@ -668,7 +668,7 @@ export function AdminProductsPage() {
                 {isExpanded && (
                   <div className="mt-6 pl-0">
                     {detailBusy && (
-                      <p className="text-sm text-ink-soft">Loading.</p>
+                      <p className="text-sm text-ink-soft">Loading product details…</p>
                     )}
                     {detailError && (
                       <p className="text-sm text-accent">{detailError}</p>
@@ -775,7 +775,7 @@ export function AdminProductsPage() {
                               onClick={() => addImage(p.id)}
                               disabled={imageBusy}
                             >
-                              {imageBusy ? 'Adding.' : 'Add image'}
+                              {imageBusy ? 'Adding…' : 'Add image'}
                             </Button>
                           </div>
                           {imageError && (

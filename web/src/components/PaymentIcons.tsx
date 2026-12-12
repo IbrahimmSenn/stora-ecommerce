@@ -1,6 +1,4 @@
-/* PaymentIcons.tsx — simple text-in-rect marks for accepted payment methods.
- * Deliberately generic (no trademark artwork); purely informational.
- */
+// Deliberately generic marks — no trademark artwork.
 
 const methods = ['VISA', 'Mastercard', 'PayPal', 'Apple Pay']
 
@@ -12,7 +10,7 @@ export function PaymentIcons() {
           <span
             role="img"
             aria-label={m}
-            className="inline-flex h-7 items-center rounded border border-on-primary/25 px-2 text-[0.65rem] font-bold tracking-wide text-on-primary/85 select-none"
+            className="inline-flex h-7 items-center rounded border border-on-primary/25 px-2 text-[0.65rem] font-bold tracking-wide text-on-primary/90 select-none"
           >
             {m}
           </span>

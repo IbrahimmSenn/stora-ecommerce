@@ -158,7 +158,7 @@ export function HomeSections({
               <li key={b.id}>
                 <Link
                   to={`/?brand=${b.id}`}
-                  className="inline-block rounded-full border border-rule px-3 py-1.5 text-sm text-ink-soft hover:border-primary hover:text-primary transition-colors"
+                  className="inline-block rounded-full border border-rule px-3 py-1.5 text-sm text-ink-soft hover:border-link hover:text-link transition-colors"
                 >
                   {b.name}
                 </Link>
@@ -175,7 +175,7 @@ function SeeAll({ to, label }: { to: string; label: string }) {
   return (
     <Link
       to={to}
-      className="text-sm text-ink-soft underline underline-offset-4 decoration-rule-strong hover:text-primary hover:decoration-primary transition-colors whitespace-nowrap"
+      className="text-sm text-ink-soft underline underline-offset-4 decoration-rule-strong hover:text-link hover:decoration-link transition-colors whitespace-nowrap"
     >
       <span aria-hidden>See all</span>
       <span className="sr-only">{label}</span>

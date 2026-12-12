@@ -1,8 +1,4 @@
-/* ProductCard.tsx — the one product card used everywhere: catalogue grid,
- * horizontal rails (Mega sale, best sellers, recommendations), and list view.
- * Variants only change the frame; badges, pricing, rating, and stock read the
- * same in every context.
- */
+// One card used everywhere (grid, rails, list). Variants change only the frame.
 import { Link } from 'react-router'
 import { formatPrice, discountPercent } from '../lib/api'
 import type { ProductListItem } from '../lib/api'
@@ -126,7 +122,7 @@ export function ProductCard({
 
   if (variant === 'list') {
     return (
-      <article className="group flex gap-4 sm:gap-6 rounded-lg border border-rule bg-raised p-3 transition-shadow hover:border-rule-strong hover:shadow-[0_6px_20px_oklch(0.2_0.01_265/0.10)]">
+      <article className="group flex gap-4 sm:gap-6 rounded-lg border border-rule bg-raised [--focus-ring:var(--color-link)] p-3 transition-shadow hover:border-rule-strong hover:shadow-[0_6px_20px_oklch(0.2_0.01_265/0.10)]">
         <Link
           to={`/product/${product.id}`}
           aria-label={product.name}
@@ -148,7 +144,7 @@ export function ProductCard({
             <p className="text-xs text-ink-faint uppercase tracking-wide">{product.brand_name}</p>
           )}
           <Link to={`/product/${product.id}`} className="min-w-0">
-            <h3 className="text-ink text-[1rem] leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+            <h3 className="text-ink text-[1rem] leading-snug line-clamp-2 group-hover:text-link transition-colors">
               {product.name}
             </h3>
           </Link>
@@ -188,7 +184,7 @@ export function ProductCard({
 
   return (
     <article
-      className={`group flex h-full flex-col rounded-lg p-3 transition-shadow hover:shadow-[0_8px_24px_oklch(0.2_0.01_265/0.18)] ${frame}`}
+      className={`group flex h-full flex-col rounded-lg [--focus-ring:var(--color-link)] p-3 transition-shadow hover:shadow-[0_8px_24px_oklch(0.2_0.01_265/0.18)] ${frame}`}
     >
       <Link to={`/product/${product.id}`} aria-label={product.name} className="flex flex-col gap-2.5">
         {image}
@@ -196,7 +192,7 @@ export function ProductCard({
           {product.brand_name && (
             <p className="text-xs text-ink-faint uppercase tracking-wide">{product.brand_name}</p>
           )}
-          <h3 className="text-ink text-[0.95rem] leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+          <h3 className="text-ink text-[0.95rem] leading-snug line-clamp-2 group-hover:text-link transition-colors">
             {product.name}
           </h3>
           {/* Fixed-height slot so cards align whether or not reviews exist. */}

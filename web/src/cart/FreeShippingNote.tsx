@@ -33,7 +33,7 @@ export function FreeShippingNote({ subtotalCents, showProgress = false, classNam
         <div aria-hidden className="mt-2 h-1.5 rounded-full bg-rule overflow-hidden">
           <div
             className={`h-full rounded-full origin-left transition-transform duration-500 ease-[var(--ease-out-quart)] motion-reduce:transition-none ${
-              qualified ? 'bg-positive' : 'bg-primary'
+              qualified ? 'bg-positive' : 'bg-link'
             }`}
             style={{ transform: `scaleX(${Math.min(1, Math.max(0, subtotalCents / threshold))})` }}
           />

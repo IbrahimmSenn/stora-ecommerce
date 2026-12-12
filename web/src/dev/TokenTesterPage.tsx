@@ -6,6 +6,10 @@ import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Developer tool for the Stora API: sign in, rotate the refresh token, then replay an old one and watch reuse detection revoke the session. Local dev builds only.'
 
 type RefreshResponse = {
   access_token: string
@@ -94,9 +98,10 @@ export function TokenTesterPage() {
 
   return (
     <Page width="max-w-4xl">
+      <Seo title="Token tester" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Developer"
-        title="Token rotation tester."
+        title="Token rotation tester"
         caption="Demonstrates single-use refresh tokens and replay detection. Log in, rotate, then paste an old refresh token to confirm the server invalidates the family."
       />
 

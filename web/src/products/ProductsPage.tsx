@@ -16,6 +16,7 @@ import { Seo } from '../components/Seo'
 import { ProductCard } from './ProductCard'
 import { HomeSections } from './HomeSections'
 import { ProductGridSkeleton } from '../components/Skeleton'
+import { fitMetaDescription } from '../lib/meta'
 
 const PAGE_SIZE = 24
 
@@ -167,21 +168,31 @@ export function ProductsPage() {
     updateParams({ brand: null, cat: null, min: null, max: null, rating: null })
   }
 
+  // Keeps long queries inside the ~60-character title budget.
+  const shorten = (q: string, max: number) => {
+    const chars = Array.from(q) // code points, so an emoji is never cut in half
+    return chars.length > max ? `${chars.slice(0, max - 1).join('')}…` : q
+  }
+
   const seo =
     mode.kind === 'category' ? (
       <Seo
-        title={`${mode.category.name} — Stora`}
-        description={`Shop ${mode.category.name.toLowerCase()} at Stora. Browse a wide range of products with customer reviews, clear pricing, great deals, and fast, secure checkout.`}
+        title={mode.category.name}
+        description={fitMetaDescription(
+          `Shop ${mode.category.name.toLowerCase()} at Stora. Compare top brands, read real customer reviews and find daily deals, with free shipping offers and secure checkout on all orders.`,
+        )}
       />
     ) : mode.kind === 'search' ? (
       <Seo
-        title={`Search: ${mode.query} — Stora`}
-        description={`Search results for “${mode.query}” at Stora. Compare products, read customer reviews, check prices and deals, and check out quickly and securely.`}
+        title={`Results for “${shorten(mode.query, 30)}”`}
+        description={fitMetaDescription(
+          `Search results for “${shorten(mode.query, 30)}” at Stora. Compare products and prices, read real customer reviews, filter by brand, price and rating, and check out securely.`,
+        )}
       />
     ) : (
       <Seo
         title="Electronics, Furniture, Shoes & More"
-        description="Shop electronics, furniture, beauty, shoes and more at Stora. Thousands of products, real customer reviews, daily deals, and fast, secure checkout."
+        description="Shop electronics, furniture, beauty, shoes and more at Stora. Thousands of products with real customer reviews, daily deals, free shipping and secure checkout."
       />
     )
 
@@ -200,7 +211,11 @@ export function ProductsPage() {
   if (notFound) {
     return (
       <Page>
-        <Seo title="Category not found" noindex />
+        <Seo
+          title="Category not found"
+          description="We couldn’t find that category at Stora. It may have been renamed or removed. Browse all of our categories or search the shop to find the products you want."
+          noindex
+        />
         <Masthead eyebrow="Category" title="Category not found" />
         <p className="text-sm text-ink-soft">
           That category doesn't exist.{' '}
@@ -285,7 +300,7 @@ export function ProductsPage() {
               onClick={() => updateParams({ view: null }, false)}
               aria-pressed={view === 'grid'}
               aria-label="Grid view"
-              className={`inline-flex h-8 w-8 items-center justify-center cursor-pointer transition-colors ${view === 'grid' ? 'bg-ink text-on-accent' : 'text-ink-soft hover:text-ink'}`}
+              className={`inline-flex h-8 w-8 items-center justify-center cursor-pointer transition-colors [--focus-ring:currentColor] focus-visible:-outline-offset-4 ${view === 'grid' ? 'bg-ink text-surface' : 'text-ink-soft hover:text-ink'}`}
             >
               <LayoutGrid size={16} strokeWidth={1.5} aria-hidden />
             </button>
@@ -294,7 +309,7 @@ export function ProductsPage() {
               onClick={() => updateParams({ view: 'list' }, false)}
               aria-pressed={view === 'list'}
               aria-label="List view"
-              className={`inline-flex h-8 w-8 items-center justify-center cursor-pointer transition-colors ${view === 'list' ? 'bg-ink text-on-accent' : 'text-ink-soft hover:text-ink'}`}
+              className={`inline-flex h-8 w-8 items-center justify-center cursor-pointer transition-colors [--focus-ring:currentColor] focus-visible:-outline-offset-4 ${view === 'list' ? 'bg-ink text-surface' : 'text-ink-soft hover:text-ink'}`}
             >
               <ListIcon size={16} strokeWidth={1.5} aria-hidden />
             </button>

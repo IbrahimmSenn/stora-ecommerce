@@ -28,7 +28,7 @@ export function AnnouncementBar() {
   }
 
   return (
-    <div className="bg-highlight text-highlight-ink">
+    <div className="bg-highlight text-highlight-ink [--focus-ring:var(--color-highlight-ink)]">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-10 py-1.5 text-center text-sm font-medium relative">
         <p>
           Mega sale is on — up to 60% off.{' '}

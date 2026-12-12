@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { useAuth } from '../auth/useAuth'
 import { Seo } from '../components/Seo'
 import { api, ApiError } from '../lib/api'
 import { useDemoMode } from '../lib/useDemoMode'
+
+const DESCRIPTION =
+  'Stora admin dashboard: manage products, categories, brands, delivery options, orders, users and review moderation. Each admin action is written to an audit log.'
 
 const linkBase = 'text-sm text-ink-soft hover:text-ink transition-colors py-1'
 const activeStyle =
@@ -31,6 +34,9 @@ type Gate = 'loading' | 'ok' | 'needs2fa' | 'forbidden' | 'unauthed'
 export function AdminLayout() {
   const { isAuthed, initializing } = useAuth()
   const demoMode = useDemoMode()
+  const { pathname } = useLocation()
+  const section = NAV.find((n) => pathname.startsWith(n.to))
+  const seo = <Seo title={section ? `${section.label} — Admin` : 'Admin'} description={DESCRIPTION} noindex />
   const [gate, setGate] = useState<Gate>('loading')
   const [role, setRole] = useState<string>('')
 
@@ -64,7 +70,8 @@ export function AdminLayout() {
   if (gate === 'loading' || initializing) {
     return (
       <Page width="max-w-3xl">
-        <p className="text-sm text-ink-soft">Loading.</p>
+        {seo}
+        <p className="text-sm text-ink-soft">Loading…</p>
       </Page>
     )
   }
@@ -72,10 +79,11 @@ export function AdminLayout() {
   if (gate === 'unauthed') {
     return (
       <Page width="max-w-3xl">
-        <Masthead eyebrow="Admin" title="Sign in required." />
+        {seo}
+        <Masthead eyebrow="Admin" title="Sign in required" />
         <p className="text-ink-soft">
           You need to be signed in as a staff member to view this area.{' '}
-          <Link to="/login" className="text-ink underline underline-offset-4">Log in</Link>.
+          <Link to="/login" className="text-ink underline underline-offset-4">Sign in</Link>.
         </p>
       </Page>
     )
@@ -84,7 +92,8 @@ export function AdminLayout() {
   if (gate === 'forbidden') {
     return (
       <Page width="max-w-3xl">
-        <Masthead eyebrow="Admin" title="No access." />
+        {seo}
+        <Masthead eyebrow="Admin" title="No access" />
         <p className="text-ink-soft">
           This account does not have staff permissions.{' '}
           <Link to="/" className="text-ink underline underline-offset-4">Back to the shop</Link>.
@@ -96,7 +105,8 @@ export function AdminLayout() {
   if (gate === 'needs2fa') {
     return (
       <Page width="max-w-3xl">
-        <Masthead eyebrow="Admin" title="Two-factor required." />
+        {seo}
+        <Masthead eyebrow="Admin" title="Two-factor authentication required" />
         <p className="text-ink-soft mb-6">
           Staff accounts must have two-factor authentication enabled before the
           admin area unlocks. Set it up, then sign in again.
@@ -115,7 +125,7 @@ export function AdminLayout() {
 
   return (
     <>
-      <Seo title="Admin" noindex />
+      {seo}
       {demoMode && (
         <div className="max-w-5xl mx-auto px-6 lg:px-10 pt-6">
           <p className="rounded-md bg-sunken border border-rule px-4 py-2.5 text-sm text-ink-soft" role="status">

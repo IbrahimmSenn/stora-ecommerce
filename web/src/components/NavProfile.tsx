@@ -1,12 +1,3 @@
-/* NavProfile.tsx — account entry in the nav.
- *
- * Logged out: person icon toggles a Register / Log in dropdown.
- * Logged in: name (or email prefix) + icon link straight to /account, with a
- * caret beside them toggling a dropdown (name/email header, Account, Log out).
- *
- * Dropdown closes on outside click, ESC, or route change. The trigger refocus
- * on close keeps keyboard flow stable.
- */
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
@@ -65,7 +56,7 @@ export function NavProfile({ onDark = false }: { onDark?: boolean } = {}) {
     onDark
       ? active
         ? 'text-on-primary'
-        : 'text-on-primary/80 hover:text-on-primary'
+        : 'text-on-primary/90 hover:text-on-primary'
       : active
         ? 'text-ink'
         : 'text-ink-soft hover:text-ink'
@@ -123,7 +114,7 @@ export function NavProfile({ onDark = false }: { onDark?: boolean } = {}) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 z-40 min-w-[14rem] bg-surface border border-rule shadow-[0_8px_24px_oklch(0.18_0.01_25/0.08)]"
+          className="absolute right-0 top-full mt-2 z-40 min-w-[14rem] bg-surface border border-rule [--focus-ring:var(--color-link)] shadow-[0_8px_24px_oklch(0.18_0.01_25/0.08)]"
         >
           {isAuthed ? (
             <>
@@ -136,7 +127,7 @@ export function NavProfile({ onDark = false }: { onDark?: boolean } = {}) {
               <MenuLink to="/account" onSelect={() => setOpen(false)}>
                 Account
               </MenuLink>
-              <MenuButton onClick={handleLogout}>Log out</MenuButton>
+              <MenuButton onClick={handleLogout}>Sign out</MenuButton>
             </>
           ) : (
             <>
@@ -144,7 +135,7 @@ export function NavProfile({ onDark = false }: { onDark?: boolean } = {}) {
                 Register
               </MenuLink>
               <MenuLink to="/login" onSelect={() => setOpen(false)}>
-                Log in
+                Sign in
               </MenuLink>
             </>
           )}

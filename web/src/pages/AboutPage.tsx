@@ -21,8 +21,8 @@ export function AboutPage() {
   return (
     <Page width="max-w-3xl">
       <Seo
-        title="About Stora"
-        description="Stora is a portfolio project by Ibrahim Sen — a full-stack e-commerce platform built with Go, PostgreSQL, RabbitMQ, React, and Stripe. Nothing is sold; payments run in test mode."
+        title="About us"
+        description="Stora is Ibrahim Sen's portfolio project: a full-stack shop built with Go, PostgreSQL, RabbitMQ, React and Stripe. Nothing is sold; payments run in test mode."
       />
       <Masthead
         eyebrow="About"

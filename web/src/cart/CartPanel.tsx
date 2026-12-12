@@ -79,9 +79,11 @@ export function CartPanel() {
 
   const itemCount = cart?.items.reduce((sum, it) => sum + it.quantity, 0) ?? 0
 
-  // Render even when closed so transitions play; toggle visibility via state.
+  // Render even when closed so transitions play. Inert keeps the off-screen
+  // panel out of the tab order and the accessibility tree while it is shut.
   return createPortal(
     <div
+      inert={!isOpen}
       aria-hidden={!isOpen}
       className={`fixed inset-0 z-50 ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >

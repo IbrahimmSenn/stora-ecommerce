@@ -1,9 +1,3 @@
-/* Footer.tsx — site-wide footer.
- *
- * Trust strip + newsletter band above multi-column link groups on a dark
- * primary band, then payment methods, social links, theme toggle, and the
- * copyright line. Rendered once in App after <main>.
- */
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ThemeToggle } from './ThemeToggle'
@@ -75,7 +69,7 @@ function NewsletterForm() {
       <label htmlFor="footer-newsletter" className="block text-sm font-semibold text-on-primary">
         Get deals first
       </label>
-      <p className="mt-1 text-xs text-on-primary/70">
+      <p className="mt-1 text-xs text-on-primary/90">
         Sale alerts and new arrivals, straight to your inbox.
       </p>
       <div className="mt-3 flex items-stretch rounded-md overflow-hidden ring-1 ring-on-primary/25 focus-within:ring-2 focus-within:ring-highlight transition-shadow">
@@ -86,7 +80,7 @@ function NewsletterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="flex-1 min-w-0 bg-on-primary/10 px-3 py-2 text-sm text-on-primary placeholder:text-on-primary/50 focus:outline-none"
+          className="flex-1 min-w-0 bg-primary-soft px-3 py-2 text-sm text-on-primary placeholder:text-on-primary/75 focus:outline-none"
         />
         <button
           type="submit"
@@ -101,15 +95,15 @@ function NewsletterForm() {
 
 export function Footer() {
   return (
-    <footer className="mt-16 bg-primary text-on-primary">
+    <footer className="mt-16 bg-primary text-on-primary [--focus-ring:var(--color-on-primary)]">
       <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 border-b border-on-primary/15">
         <TrustRow onDark />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-12 grid grid-cols-2 md:grid-cols-5 gap-8">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-12 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
         <div className="col-span-2 md:col-span-1">
           <Logo />
-          <p className="mt-3 text-sm text-on-primary/70 max-w-[28ch]">
+          <p className="mt-3 text-sm text-on-primary/90 max-w-[28ch]">
             Shop electronics, furniture, beauty, shoes and more — with fast,
             secure checkout.
           </p>
@@ -117,7 +111,7 @@ export function Footer() {
 
         {columns.map((col) => (
           <nav key={col.heading} aria-label={col.heading}>
-            <h2 className="text-xs uppercase tracking-wide text-on-primary/60 mb-3">
+            <h2 className="text-xs uppercase tracking-wide text-on-primary/90 mb-3">
               {col.heading}
             </h2>
             <ul className="space-y-2">
@@ -125,7 +119,7 @@ export function Footer() {
                 <li key={l.to + l.label}>
                   <Link
                     to={l.to}
-                    className="text-sm text-on-primary/85 hover:text-on-primary transition-colors"
+                    className="text-sm text-on-primary/90 hover:text-on-primary transition-colors"
                   >
                     {l.label}
                   </Link>
@@ -135,7 +129,7 @@ export function Footer() {
           </nav>
         ))}
 
-        <div className="col-span-2 md:col-span-1">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <NewsletterForm />
         </div>
       </div>
@@ -151,7 +145,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`Stora on ${s.label}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-colors"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-on-primary/80 hover:text-on-primary hover:bg-on-primary/10 transition-colors"
                 >
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
                     <path d={s.path} />
@@ -165,7 +159,7 @@ export function Footer() {
 
       <div className="border-t border-on-primary/15">
         <div className="max-w-7xl mx-auto px-4 lg:px-8 py-5 flex items-center justify-between gap-4">
-          <p className="text-xs text-on-primary/60">
+          <p className="text-xs text-on-primary/90">
             © {new Date().getFullYear()} Stora. Demo project.
           </p>
           <ThemeToggle onDark />

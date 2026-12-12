@@ -7,6 +7,10 @@ import { Field } from '../components/Field'
 import { api, ApiError } from '../lib/api'
 import { PasswordChecklist } from './PasswordChecklist'
 import { passwordIsStrong } from './passwordCriteria'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Choose a new password for your Stora account. Pick a strong password that you don’t use on any other site; once it is saved you can sign in again straight away.'
 
 export function ResetPasswordPage() {
   const [params] = useSearchParams()
@@ -48,6 +52,7 @@ export function ResetPasswordPage() {
 
   return (
     <Page width="max-w-md">
+      <Seo title="Choose a new password" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Recover"
         title="Set a new password"

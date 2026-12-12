@@ -37,17 +37,17 @@ export function ContactPage() {
     <Page width="max-w-3xl">
       <Seo
         title="Contact us"
-        description="Questions about an order, a product, or anything else? Send the Stora team a message and we'll get back to you."
+        description="Questions about an order, a delivery, a refund or a product? Send the Stora support team a message through our contact form and we will get back to you shortly."
       />
       <Masthead
         eyebrow="Support"
-        title="Get in touch."
+        title="Contact us"
         caption="Questions about an order, a product, or returns? Send us a note and we'll reply by email."
       />
 
       {sent ? (
         <div role="status" className="border-t border-rule pt-8">
-          <h2 className="font-display text-2xl text-ink font-bold mb-3">Message sent.</h2>
+          <h2 className="font-display text-2xl text-ink font-bold mb-3">Message sent</h2>
           <p className="text-ink-soft">
             Thanks for reaching out — we've got your message and will reply to{' '}
             <span className="text-ink">{email}</span> soon.
@@ -73,7 +73,7 @@ export function ContactPage() {
           {error && <p className="text-sm text-accent" role="alert">{error}</p>}
           <div>
             <Button type="submit" disabled={busy}>
-              {busy ? 'Sending.' : 'Send message'}
+              {busy ? 'Sending…' : 'Send message'}
             </Button>
           </div>
         </form>

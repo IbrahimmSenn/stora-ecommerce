@@ -19,6 +19,7 @@
   --color-primary: var(--color-primary);
   --color-primary-soft: var(--color-primary-soft);
   --color-on-primary: var(--color-on-primary);
+  --color-link: var(--color-link);
   --color-accent: var(--color-accent);
   --color-accent-soft: var(--color-accent-soft);
   --color-on-accent: var(--color-on-accent);
@@ -66,17 +67,18 @@
     font-feature-settings: "tnum";
   }
 
-  /* Focus ring uses the primary — always visible, never removed. */
+  /* Keyboard focus ring. Bands painted in a brand colour set --focus-ring to
+   * their own text colour, so the ring never matches what is behind it. */
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--focus-ring, var(--color-link));
     outline-offset: 2px;
   }
 
-  /* Strip default heavy form rings; we use the global focus-visible above. */
-  input:focus,
+  /* Text fields show focus with their own border or ring instead. Radios and
+   * checkboxes keep the outline: they have nothing else. */
+  input:not([type="radio"], [type="checkbox"]):focus,
   textarea:focus,
-  select:focus,
-  button:focus {
+  select:focus {
     outline: none;
   }
 

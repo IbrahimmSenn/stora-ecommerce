@@ -712,8 +712,10 @@ export const api = {
     request<{ entries: AuditEntry[]; total: number }>(`/api/v1/admin/audit-log?page=${page}`),
 }
 
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
 export function formatPrice(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`
+  return usd.format(cents / 100)
 }
 
 // discountPercent returns the rounded percentage off when a valid sale price is

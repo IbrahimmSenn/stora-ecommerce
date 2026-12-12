@@ -11,7 +11,7 @@ export type RailTone = 'plain' | 'soft' | 'loud'
 const TONE_SECTION: Record<RailTone, string> = {
   plain: '',
   soft: 'rounded-xl bg-sunken px-4 py-5 sm:px-6 sm:py-6',
-  loud: 'rounded-xl bg-primary text-on-primary px-4 py-5 sm:px-6 sm:py-6',
+  loud: 'rounded-xl bg-primary text-on-primary [--focus-ring:var(--color-on-primary)] px-4 py-5 sm:px-6 sm:py-6',
 }
 
 export function Rail({
@@ -78,7 +78,7 @@ export function Rail({
             {title}
           </h2>
           {eyebrow && (
-            <div className={`mt-1 text-sm ${tone === 'loud' ? 'text-on-primary/80' : 'text-ink-soft'}`}>
+            <div className={`mt-1 text-sm ${tone === 'loud' ? 'text-on-primary/90' : 'text-ink-soft'}`}>
               {eyebrow}
             </div>
           )}

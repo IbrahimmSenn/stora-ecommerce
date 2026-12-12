@@ -33,7 +33,7 @@ export function MergePromptModal({ guestCart, userCart, onResolved }: Props) {
       <div className="bg-raised border border-rule max-w-2xl w-full p-6">
         <p className="uc-tight text-[0.7rem] text-ink-faint mb-2">Cart</p>
         <h2 className="font-display text-xl text-ink font-bold mb-2">
-          Two carts found.
+          Two carts found
         </h2>
         <p className="text-sm text-ink-soft mb-6 max-w-[55ch]">
           You added items as a guest and already have items in your account. Pick which cart to keep — the other will be discarded.

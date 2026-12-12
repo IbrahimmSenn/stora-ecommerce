@@ -50,7 +50,7 @@ export function AdminUsersPage() {
     <Page width="max-w-5xl">
       <Masthead
         eyebrow="People"
-        title="Users."
+        title="Users"
         caption="Every account and the role it holds. Least privilege — grant only what's needed."
       />
 
@@ -63,7 +63,7 @@ export function AdminUsersPage() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-ink-soft">Loading.</p>
+        <p className="text-sm text-ink-soft">Loading users…</p>
       ) : (
         <table className="w-full text-sm border-collapse">
           <thead>

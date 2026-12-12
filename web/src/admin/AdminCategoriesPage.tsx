@@ -214,7 +214,7 @@ export function AdminCategoriesPage() {
     <Page width="max-w-5xl">
       <Masthead
         eyebrow="Catalogue"
-        title="Categories."
+        title="Categories"
         caption="The taxonomy products are organised under."
       />
 
@@ -295,7 +295,7 @@ export function AdminCategoriesPage() {
           </span>
         </h2>
 
-        {loading && <p className="text-sm text-ink-soft">Loading.</p>}
+        {loading && <p className="text-sm text-ink-soft">Loading categories…</p>}
         {loadError && <p className="text-sm text-accent">{loadError}</p>}
         {deleteError && <p className="text-sm text-accent mb-4">{deleteError}</p>}
         {!loading && tree.length === 0 && !loadError && (

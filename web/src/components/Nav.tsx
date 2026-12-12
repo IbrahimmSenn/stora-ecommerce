@@ -1,11 +1,3 @@
-/* Nav.tsx — marketplace header.
- *
- * Two tiers on a saturated primary bar: top row is the STORA wordmark, a
- * prominent search, and the account / cart controls; beneath it a category
- * strip (CategoryBar). Sticky so it stays in reach while scrolling. The
- * hamburger opens the side panel (categories, nav links, theme toggle) on
- * narrow screens.
- */
 import { useRef } from 'react'
 import { NavLink } from 'react-router'
 import { useAuth } from '../auth/useAuth'
@@ -16,15 +8,24 @@ import { NavCart } from './NavCart'
 import { NavProfile } from './NavProfile'
 import { NavSearch } from './NavSearch'
 import { CategoryBar } from './CategoryBar'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 export function Nav() {
   const { role } = useAuth()
   const { isOpen: sidePanelOpen, toggle: toggleSidePanel } = useSidePanel()
   const hamburgerRef = useRef<HTMLButtonElement | null>(null)
+  // Tailwind's md breakpoint. Below it the search wraps onto its own row under
+  // the icons, so it also moves after them in the DOM to keep tab order visual.
+  const wide = useMediaQuery('(min-width: 48rem)')
+  const search = (
+    <div className="w-full md:w-auto md:flex-1 min-w-0 md:max-w-2xl">
+      <NavSearch prominent />
+    </div>
+  )
 
   return (
-    <header className="sticky top-0 z-30 bg-primary text-on-primary">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-3 flex items-center gap-4 lg:gap-6">
+    <header className="sticky top-0 z-30 bg-primary text-on-primary [--focus-ring:var(--color-on-primary)]">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-3 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2.5 lg:gap-x-6">
         <button
           ref={hamburgerRef}
           type="button"
@@ -39,29 +40,28 @@ export function Nav() {
 
         <Logo />
 
-        <div className="flex-1 min-w-0 max-w-2xl">
-          <NavSearch prominent />
-        </div>
+        {wide && search}
 
-        {role === 'admin' && (
-          <NavLink
-            to="/admin/products"
-            className={({ isActive }) =>
-              `hidden lg:inline text-sm transition-colors ${
-                isActive
-                  ? 'text-on-primary'
-                  : 'text-on-primary/80 hover:text-on-primary'
-              }`
-            }
-          >
-            Admin
-          </NavLink>
-        )}
-
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1 shrink-0 ml-auto">
+          {role === 'admin' && (
+            <NavLink
+              to="/admin/products"
+              className={({ isActive }) =>
+                `hidden lg:inline mr-3 text-sm transition-colors ${
+                  isActive
+                    ? 'text-on-primary'
+                    : 'text-on-primary/90 hover:text-on-primary'
+                }`
+              }
+            >
+              Admin
+            </NavLink>
+          )}
           <NavProfile onDark />
           <NavCart onDark />
         </div>
+
+        {!wide && search}
       </div>
 
       <CategoryBar />

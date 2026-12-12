@@ -78,13 +78,12 @@ describe('validateCheckout', () => {
     ).toBeUndefined()
   })
 
-  it('enforces two-letter alpha country code', () => {
-    expect(validateCheckout(valid({ country: 'USA' })).country).toBe(
-      'Two-letter code.',
-    )
-    expect(validateCheckout(valid({ country: '12' })).country).toBe(
-      'Two-letter code.',
-    )
+  it('accepts only countries the API ships to', () => {
+    for (const country of ['USA', '12', 'ZZ']) {
+      expect(validateCheckout(valid({ country })).country).toBe(
+        'Choose a country from the list.',
+      )
+    }
     expect(validateCheckout(valid({ country: 'GB' })).country).toBeUndefined()
   })
 

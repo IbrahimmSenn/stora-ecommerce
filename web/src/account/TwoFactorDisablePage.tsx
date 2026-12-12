@@ -6,6 +6,10 @@ import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Turn off two-factor authentication for your Stora account. Confirm with a current six-digit code from your authenticator app or with one of your recovery codes.'
 
 export function TwoFactorDisablePage() {
   const { isAuthed } = useAuth()
@@ -32,9 +36,10 @@ export function TwoFactorDisablePage() {
 
   return (
     <Page width="max-w-md">
+      <Seo title="Turn off two-factor authentication" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Two-factor"
-        title="Disable two-factor."
+        title="Turn off two-factor authentication"
         caption="Enter a current TOTP code or one of your recovery codes to confirm."
       />
 
@@ -53,10 +58,10 @@ export function TwoFactorDisablePage() {
 
         <div className="flex items-center gap-6">
           <Button type="submit" disabled={busy}>
-            {busy ? 'Disabling.' : 'Disable two-factor'}
+            {busy ? 'Turning off…' : 'Disable two-factor'}
           </Button>
           <Link to="/account" className="text-sm text-ink-soft hover:text-ink">
-            Cancel.
+            Cancel
           </Link>
         </div>
       </form>

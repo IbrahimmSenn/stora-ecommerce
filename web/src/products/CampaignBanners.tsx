@@ -1,6 +1,4 @@
-/* CampaignBanners.tsx — static marketing tiles for the home page. Copy lives
- * in the consts below; it's editorial demo content, not driven by the API.
- */
+// Static editorial demo content — not API-driven.
 import { Link } from 'react-router'
 import { Truck } from '../components/icons'
 
@@ -21,7 +19,7 @@ export function HeroSideTiles() {
         </span>
       </Link>
       <div className="flex flex-1 items-center gap-4 rounded-xl bg-sunken px-6 py-5">
-        <Truck size={32} strokeWidth={1.5} aria-hidden className="shrink-0 text-primary" />
+        <Truck size={32} strokeWidth={1.5} aria-hidden className="shrink-0 text-link" />
         <div>
           <p className="font-display text-lg font-extrabold leading-tight text-ink">
             Free shipping over $50

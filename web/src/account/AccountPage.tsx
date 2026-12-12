@@ -7,6 +7,9 @@ import { SavedAddresses } from './SavedAddresses'
 import { ProfileSection } from './ProfileSection'
 import { PasswordSection } from './PasswordSection'
 
+const DESCRIPTION =
+  'Manage your Stora account: update your name, review your order history, edit your saved delivery addresses, and switch two-factor authentication on or off.'
+
 export function AccountPage() {
   const { isAuthed, initializing, email, name, role } = useAuth()
   // Wait out the mount-time token refresh, otherwise a direct visit to
@@ -18,7 +21,7 @@ export function AccountPage() {
 
   return (
     <Page width="max-w-3xl">
-      <Seo title="Your account" noindex />
+      <Seo title="Your account" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Account"
         title={name || email || 'Your account'}
@@ -64,7 +67,7 @@ export function AccountPage() {
             Two-factor authentication
           </h2>
           <p className="text-sm text-ink-soft max-w-[55ch]">
-            Adds a TOTP step to every log-in. Enable once on a phone authenticator
+            Adds a code step to every sign-in. Enable once on a phone authenticator
             (Google Authenticator, 1Password, Authy). Eight recovery codes are
             issued at setup time.
           </p>
@@ -73,13 +76,13 @@ export function AccountPage() {
               to="/account/2fa/setup"
               className="text-sm text-ink underline underline-offset-4"
             >
-              Set up two-factor.
+              Set up two-factor
             </Link>
             <Link
               to="/account/2fa/disable"
               className="text-sm text-ink-soft hover:text-ink"
             >
-              Disable.
+              Turn off
             </Link>
           </div>
         </div>
@@ -98,7 +101,7 @@ export function AccountPage() {
             to="/orders"
             className="text-sm text-ink underline underline-offset-4 inline-block pt-3"
           >
-            Open order history.
+            View order history
           </Link>
         </div>
       </section>
@@ -123,7 +126,7 @@ export function AccountPage() {
             to="/dev/tokens"
             className="text-sm text-ink underline underline-offset-4 inline-block pt-3"
           >
-            Open token tester.
+            Open token tester
           </Link>
         </div>
       </section>

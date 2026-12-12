@@ -1,7 +1,8 @@
 /* tokens.css — Stora design tokens
  *
  * Vivid marketplace OKLCH palette. Electric cobalt-indigo primary (hue 265)
- * carries the header bar, primary actions, and links. A hot coral-red accent
+ * carries the header bar and brand bands; --color-link is the same hue as
+ * text on page surfaces. A hot coral-red accent
  * (hue 25) marks sale prices and deal badges; a punchy yellow highlight (hue
  * 95) carries promo/"new" flashes. Surfaces are neutral-cool near-white.
  * Dark mode keeps the same hues, re-toned lighter. No pure black or white.
@@ -20,20 +21,24 @@
   /* Text — graphite ink, secondary, tertiary. */
   --color-ink: oklch(0.20 0.01 265);
   --color-ink-soft: oklch(0.44 0.01 265);
-  --color-ink-faint: oklch(0.58 0.008 265);
+  --color-ink-faint: oklch(0.53 0.008 265);
 
   /* Borders — subtle separators and explicit edges. */
   --color-rule: oklch(0.90 0.005 265);
   --color-rule-strong: oklch(0.80 0.008 265);
 
-  /* Primary — electric cobalt-indigo. Header bar, primary actions, links. */
+  /* Primary — electric cobalt-indigo. Header bar and brand bands. */
   --color-primary: oklch(0.52 0.20 265);
   --color-primary-soft: oklch(0.45 0.19 265);
   --color-on-primary: oklch(0.99 0 0);
 
-  /* Accent — hot coral-red. Sale prices, deal badges, focus, errors. */
-  --color-accent: oklch(0.60 0.22 25);
-  --color-accent-soft: oklch(0.53 0.21 25);
+  /* Link — the primary hue as text or a focus ring on page surfaces. Same as
+   * primary in light mode; dark mode needs a lighter tone than its band. */
+  --color-link: oklch(0.52 0.20 265);
+
+  /* Accent — hot coral-red. Sale prices, deal badges, CTAs, errors. */
+  --color-accent: oklch(0.56 0.22 25);
+  --color-accent-soft: oklch(0.50 0.21 25);
   --color-on-accent: oklch(0.99 0 0);
 
   /* Highlight — punchy yellow. Promo / "new" / best-seller flashes. */
@@ -41,7 +46,7 @@
   --color-highlight-ink: oklch(0.32 0.09 80);
 
   /* Feedback — readable, saturated. */
-  --color-positive: oklch(0.55 0.14 150);
+  --color-positive: oklch(0.52 0.14 150);
   --color-warning: oklch(0.70 0.16 65);
   --color-negative: oklch(0.55 0.20 25);
 
@@ -79,18 +84,22 @@
 
   --color-ink: oklch(0.95 0.005 265);
   --color-ink-soft: oklch(0.74 0.010 265);
-  --color-ink-faint: oklch(0.58 0.012 265);
+  --color-ink-faint: oklch(0.625 0.012 265);
 
   --color-rule: oklch(0.30 0.016 265);
   --color-rule-strong: oklch(0.42 0.020 265);
 
-  --color-primary: oklch(0.66 0.19 265);
-  --color-primary-soft: oklch(0.58 0.19 265);
+  /* Bands stay deep so white text keeps 4.5:1; links use the lighter tone. */
+  --color-primary: oklch(0.48 0.19 265);
+  --color-primary-soft: oklch(0.42 0.19 265);
   --color-on-primary: oklch(0.99 0 0);
+  --color-link: oklch(0.66 0.19 265);
 
+  /* The coral is light enough here that white text on it fails contrast, so
+   * dark-mode CTAs carry dark text and hover gets lighter, not darker. */
   --color-accent: oklch(0.68 0.20 25);
-  --color-accent-soft: oklch(0.60 0.20 25);
-  --color-on-accent: oklch(0.99 0 0);
+  --color-accent-soft: oklch(0.74 0.17 25);
+  --color-on-accent: oklch(0.16 0.012 265);
 
   --color-highlight: oklch(0.84 0.16 95);
   --color-highlight-ink: oklch(0.22 0.05 80);

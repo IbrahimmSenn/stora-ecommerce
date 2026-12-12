@@ -10,7 +10,7 @@
  *   Categories — links to /shop/<slug>
  *   Navigate   — Shop, Orders, About, Contact
  *   Theme      — Sun/Moon icon toggle
- *   Auth block — Register/Log in OR email/Account/Log out
+ *   Auth block — Register/Sign in OR email/Account/Sign out
  */
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -114,6 +114,7 @@ export function SidePanel() {
 
   return createPortal(
     <div
+      inert={!isOpen}
       aria-hidden={!isOpen}
       className={`fixed inset-0 z-50 ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
@@ -171,7 +172,7 @@ export function SidePanel() {
 
           <Section label="Categories">
             {categories.length === 0 ? (
-              <p className="text-sm text-ink-faint">Loading.</p>
+              <p className="text-sm text-ink-faint">Loading categories…</p>
             ) : (
               <ul className="flex flex-col">
                 {categories.map((c) => {
@@ -220,12 +221,12 @@ export function SidePanel() {
                 )}
               </div>
               <PanelLink to="/account">Account</PanelLink>
-              <PanelButton onClick={handleLogout}>Log out</PanelButton>
+              <PanelButton onClick={handleLogout}>Sign out</PanelButton>
             </>
           ) : (
             <>
               <PanelLink to="/register">Register</PanelLink>
-              <PanelLink to="/login">Log in</PanelLink>
+              <PanelLink to="/login">Sign in</PanelLink>
             </>
           )}
         </footer>

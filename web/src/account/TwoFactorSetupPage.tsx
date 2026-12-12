@@ -7,6 +7,10 @@ import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Set up two-factor authentication for your Stora account: scan the QR code with your authenticator app, then confirm a six-digit code to protect every sign-in.'
 
 export function TwoFactorSetupPage() {
   const { isAuthed } = useAuth()
@@ -54,10 +58,11 @@ export function TwoFactorSetupPage() {
   if (done) {
     return (
       <Page width="max-w-md">
+        <Seo title="Set up two-factor authentication" description={DESCRIPTION} noindex />
         <Masthead
           eyebrow="Two-factor"
-          title="Activated."
-          caption="From now on, log-in requires a TOTP code."
+          title="Two-factor authentication is on"
+          caption="From now on, signing in also asks for a code from your authenticator app."
         />
       </Page>
     )
@@ -66,11 +71,12 @@ export function TwoFactorSetupPage() {
   if (!setup) {
     return (
       <Page width="max-w-md">
-        <Masthead eyebrow="Two-factor" title="Setting up." />
+        <Seo title="Set up two-factor authentication" description={DESCRIPTION} noindex />
+        <Masthead eyebrow="Two-factor" title="Set up two-factor authentication" />
         {error ? (
           <p className="text-sm text-accent">{error}</p>
         ) : (
-          <p className="text-sm text-ink-soft">Generating QR code.</p>
+          <p className="text-sm text-ink-soft">Generating QR code…</p>
         )}
       </Page>
     )
@@ -78,9 +84,10 @@ export function TwoFactorSetupPage() {
 
   return (
     <Page width="max-w-2xl">
+      <Seo title="Set up two-factor authentication" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Two-factor"
-        title="Scan the code."
+        title="Set up two-factor authentication"
         caption="Open your authenticator app, scan the QR, then enter the 6-digit code below to activate."
       />
 
@@ -136,10 +143,10 @@ export function TwoFactorSetupPage() {
 
         <div className="flex items-center gap-6">
           <Button type="submit" disabled={busy || code.length !== 6}>
-            {busy ? 'Activating.' : 'Activate two-factor'}
+            {busy ? 'Activating…' : 'Activate two-factor'}
           </Button>
           <Link to="/account" className="text-sm text-ink-soft hover:text-ink">
-            Cancel.
+            Cancel
           </Link>
         </div>
       </form>

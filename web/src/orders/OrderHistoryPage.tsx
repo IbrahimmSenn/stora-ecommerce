@@ -6,6 +6,10 @@ import { Page } from '../components/Page'
 import { Masthead } from '../components/Masthead'
 import { useAuth } from '../auth/useAuth'
 import { StatusBadge } from './OrderStatus'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'See every order you have placed at Stora with its date, status and total. Open an order to follow its delivery, pay for a failed payment, or leave a review.'
 
 const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: '', label: 'All' },
@@ -59,9 +63,10 @@ export function OrderHistoryPage() {
 
   return (
     <Page width="max-w-4xl">
+      <Seo title="Your orders" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Account"
-        title="Orders."
+        title="Your orders"
         caption="Every order you've placed, with current status and totals."
       />
 
@@ -75,7 +80,7 @@ export function OrderHistoryPage() {
               onClick={() => setStatus(f.value)}
               className={`text-xs px-3 py-1.5 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-ink text-on-accent'
+                  ? 'bg-ink text-surface'
                   : 'text-ink-soft hover:text-ink'
               }`}
               style={{ borderRadius: 0 }}
@@ -113,7 +118,7 @@ export function OrderHistoryPage() {
         </label>
       </div>
 
-      {loading && <p className="text-sm text-ink-soft">Loading.</p>}
+      {loading && <p className="text-sm text-ink-soft">Loading your orders…</p>}
 
       {error && (
         <p role="alert" className="text-sm text-accent">
@@ -128,7 +133,7 @@ export function OrderHistoryPage() {
             to="/"
             className="text-sm text-ink underline underline-offset-4 decoration-rule-strong hover:decoration-accent"
           >
-            Back to the shop.
+            Continue shopping
           </Link>
         </div>
       )}

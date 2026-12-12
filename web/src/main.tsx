@@ -17,6 +17,11 @@ import { initVitals } from './lib/vitals'
 
 initVitals()
 
+// index.html's title/description are only for clients that don't run JS.
+// Every route renders its own via <Seo>, and React adds those after the
+// static ones, so crawlers reading the first tag would get the generic text.
+document.head.querySelectorAll('title, meta[name="description"]').forEach((el) => el.remove())
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>

@@ -7,6 +7,10 @@ import { Skeleton } from '../components/Skeleton'
 import { Button } from '../components/Button'
 import { RecommendationsRail } from './RecommendationsRail'
 import { FreeShippingNote } from './FreeShippingNote'
+import { Seo } from '../components/Seo'
+
+const DESCRIPTION =
+  'Review the items in your Stora shopping cart: change quantities, remove products, see your subtotal and how close you are to free shipping, then go to checkout.'
 
 function Notice({ text }: { text: string }) {
   return (
@@ -83,7 +87,8 @@ export function CartPage() {
 
   if (loading) {
     return (
-      <Page width="max-w-4xl">
+      <Page>
+        <Seo title="Your cart" description={DESCRIPTION} noindex />
         <Masthead eyebrow="Cart" title="Your cart" />
         <ul aria-busy="true" aria-label="Loading cart" className="flex flex-col gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -103,7 +108,8 @@ export function CartPage() {
 
   if (error) {
     return (
-      <Page width="max-w-4xl">
+      <Page>
+        <Seo title="Your cart" description={DESCRIPTION} noindex />
         <Masthead eyebrow="Cart" title="Your cart" />
         <p className="text-sm text-accent">{error}</p>
       </Page>
@@ -112,7 +118,8 @@ export function CartPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <Page width="max-w-4xl">
+      <Page>
+        <Seo title="Your cart" description={DESCRIPTION} noindex />
         <Masthead
           eyebrow="Cart"
           title="Your cart is empty"
@@ -130,7 +137,8 @@ export function CartPage() {
   }
 
   return (
-    <Page width="max-w-4xl">
+    <Page>
+      <Seo title="Your cart" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Cart"
         title="Your cart"
@@ -149,7 +157,7 @@ export function CartPage() {
           {cart.items.map((it) => (
             <li
               key={it.id}
-              className="grid grid-cols-[4rem_1fr_auto_auto] items-center gap-x-6 gap-y-2 py-6"
+              className="grid grid-cols-[4rem_1fr_auto] sm:grid-cols-[4rem_1fr_auto_auto] items-center gap-x-4 sm:gap-x-6 gap-y-2 py-6"
             >
               <Thumb url={it.image_url} name={it.product_name} />
               <div className="min-w-0">
@@ -158,7 +166,7 @@ export function CartPage() {
                   {formatPrice(it.product_price)} each · {it.stock} in stock
                 </p>
               </div>
-              <div className="flex items-center gap-2 justify-self-end">
+              <div className="col-start-2 row-start-2 justify-self-start sm:col-start-auto sm:row-start-auto sm:justify-self-end flex items-center gap-2">
                 <QtyButton
                   onClick={() =>
                     it.quantity > 1 && updateItem(it.product_id, it.quantity - 1)
@@ -180,13 +188,13 @@ export function CartPage() {
                   +
                 </QtyButton>
               </div>
-              <div className="tnum text-ink text-right justify-self-end min-w-[5rem]">
+              <div className="col-start-3 row-start-1 sm:col-start-auto sm:row-start-auto tnum text-ink text-right justify-self-end min-w-[5rem]">
                 {formatPrice(it.product_price * it.quantity)}
               </div>
               <button
                 type="button"
                 onClick={() => removeItem(it.product_id)}
-                className="col-start-2 col-span-3 justify-self-end text-xs text-ink-soft hover:text-accent underline underline-offset-4 cursor-pointer"
+                className="col-start-3 row-start-2 sm:col-start-2 sm:row-start-auto sm:col-span-3 justify-self-end text-xs text-ink-soft hover:text-accent underline underline-offset-4 cursor-pointer"
               >
                 Remove
               </button>
@@ -194,7 +202,7 @@ export function CartPage() {
           ))}
         </ul>
 
-        <aside className="lg:sticky lg:top-8 lg:self-start lg:w-64 flex flex-col gap-8">
+        <aside className="lg:sticky lg:top-8 lg:self-start lg:w-80 flex flex-col gap-8">
           <div>
             <p className="uc-tight text-[0.7rem] text-ink-faint mb-2">
               Subtotal
@@ -224,7 +232,7 @@ export function CartPage() {
 
           <div className="pt-6 border-t border-rule">
             <Button variant="link" onClick={() => clear()}>
-              Clear cart.
+              Clear cart
             </Button>
           </div>
         </aside>

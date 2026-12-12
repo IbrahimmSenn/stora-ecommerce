@@ -33,6 +33,10 @@ import { useDemoMode } from '../lib/useDemoMode'
 import { validateCheckout } from './validate'
 import type { CheckoutFormState } from './validate'
 import { shippingCost } from '../lib/shipping'
+import { COUNTRIES } from '../lib/countries'
+
+const DESCRIPTION =
+  'Check out securely at Stora: enter your contact details and delivery address, choose a shipping method, review your order summary and pay by card with Stripe.'
 
 type FormState = CheckoutFormState
 
@@ -112,8 +116,8 @@ export function CheckoutPage() {
 
   if (loading) {
     return (
-      <Page width="max-w-6xl">
-        <Seo title="Checkout" noindex />
+      <Page>
+        <Seo title="Checkout" description={DESCRIPTION} noindex />
         <Masthead eyebrow="Checkout" title="Checkout" />
         <p className="text-sm text-ink-soft">Loading…</p>
       </Page>
@@ -122,7 +126,8 @@ export function CheckoutPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <Page width="max-w-4xl">
+      <Page>
+        <Seo title="Checkout" description={DESCRIPTION} noindex />
         <Masthead
           eyebrow="Checkout"
           title="Your cart is empty"
@@ -140,7 +145,8 @@ export function CheckoutPage() {
 
   if (configError || !publishableKey || !options) {
     return (
-      <Page width="max-w-4xl">
+      <Page>
+        <Seo title="Checkout" description={DESCRIPTION} noindex />
         <Masthead
           eyebrow="Checkout"
           title="Checkout unavailable"
@@ -219,7 +225,7 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
             city: f.city || prefill.address.city,
             region: f.region || prefill.address.region,
             postal_code: f.postal_code || prefill.address.postal_code,
-            country: f.country || prefill.address.country,
+            country: f.country || prefill.address.country.toUpperCase(),
           }))
           setPrefillSource('last_order')
           return
@@ -370,14 +376,15 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
     await submitOrder(false)
   }
 
-  if (!cart || cart.items.length === 0) return null
+  if (!cart || cart.items.length === 0) return <Seo title="Checkout" description={DESCRIPTION} noindex />
 
   return (
-    <Page width="max-w-6xl">
+    <Page>
+      <Seo title="Checkout" description={DESCRIPTION} noindex />
       <Masthead
         eyebrow="Checkout"
-        title="Review and pay."
-        caption="A single page. Contact, address, shipping, payment. One submit."
+        title="Checkout"
+        caption="Contact details, delivery address, shipping and payment, all on one page."
       />
 
       <div className="grid lg:grid-cols-[1.4fr_1fr] gap-12 lg:gap-20">
@@ -534,21 +541,28 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
                 }
               />
               <CField
-                label="Country (ISO-2)"
-                hint="Two-letter code, e.g. US, GB, EE."
+                label="Country"
+                htmlFor="checkout-country"
                 error={err('country')}
                 input={
-                  <input
+                  <select
+                    id="checkout-country"
                     autoComplete="country"
-                    maxLength={2}
+                    aria-invalid={err('country') ? true : undefined}
+                    aria-describedby={err('country') ? 'checkout-country-error' : undefined}
                     value={form.country}
-                    onChange={(e) =>
-                      update('country', e.target.value.toUpperCase())
-                    }
+                    onChange={(e) => update('country', e.target.value)}
                     onBlur={() => markTouched('country')}
-                    className={inputCls(err('country'))}
+                    className={`${inputCls(err('country'))} min-h-[calc(2.5rem+1px)] cursor-pointer`}
                     style={{ borderRadius: 0 }}
-                  />
+                  >
+                    <option value="">Choose a country</option>
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
                 }
               />
             </div>
@@ -629,7 +643,7 @@ function CheckoutInner({ deliveryOptions }: { deliveryOptions: DeliveryOption[] 
             disabled={submitting || !stripe || !elements}
             className="mt-4 bg-accent text-on-accent hover:bg-accent-soft transition-colors px-7 py-3 text-sm tracking-[0.01em] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {submitting ? 'Placing order.' : `Place order · ${formatPrice(total)}`}
+            {submitting ? 'Placing order…' : `Place order · ${formatPrice(total)}`}
           </button>
           <p className="mt-3 text-xs text-ink-faint">
             We'll create your order and charge your card in one step.
@@ -745,12 +759,31 @@ function CField({
   hint,
   error,
   input,
+  htmlFor,
 }: {
   label: string
   hint?: string
   error?: string
   input: React.ReactNode
+  htmlFor?: string
 }) {
+  // A <select> can't sit inside its label: the option texts would join the label.
+  if (htmlFor) {
+    return (
+      <div>
+        <label htmlFor={htmlFor} className="block uc-tight text-[0.7rem] text-ink-faint mb-2">
+          {label}
+        </label>
+        {input}
+        {hint && !error && <span className="block mt-1.5 text-xs text-ink-faint">{hint}</span>}
+        {error && (
+          <span id={`${htmlFor}-error`} className="block mt-1.5 text-xs text-accent">
+            {error}
+          </span>
+        )}
+      </div>
+    )
+  }
   return (
     <label className="block">
       <span className="block uc-tight text-[0.7rem] text-ink-faint mb-2">

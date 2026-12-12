@@ -56,7 +56,7 @@ export function RegisterPage() {
 
   return (
     <Page width="max-w-md">
-      <Seo title="Create an account" description="Create a Stora account to save addresses, track orders, and check out faster — secure sign-up with optional two-factor." />
+      <Seo title="Create an account" description="Create a free Stora account to save delivery addresses, follow your orders from payment to delivery, and check out faster. Secure sign-up, optional two-factor." />
       <Masthead eyebrow="Account" title="Create account" />
 
       <form onSubmit={handleSubmit} className="space-y-8">
