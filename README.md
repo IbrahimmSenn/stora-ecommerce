@@ -4,6 +4,10 @@
 
 A complete online shop: a Go API with PostgreSQL, RabbitMQ and Stripe payments, and a React + TypeScript storefront with an admin area. It all runs locally with one command.
 
+### 🟢 Live demo: **[stora.vps.webdock.cloud](https://stora.vps.webdock.cloud)**
+
+Sign in as `customer@shop.com` / `customer123` or create an account, then check out with the test card `4242 4242 4242 4242` (any future date, any CVC). Stripe runs in test mode, so no real money moves, and order emails stay on the server instead of being sent. The admin area is private on the live site; the video and screenshots below show it. It runs on a small VPS (1 vCPU, 2 GB RAM) with Docker Compose, and Caddy provides automatic HTTPS.
+
 [![Stora walkthrough: a product added to the cart slides in the cart panel](docs/media/stora-demo-poster.webp)](docs/media/stora-demo.webm)
 
 ▶ **[Watch the 52-second walkthrough](docs/media/stora-demo.webm)**: search, product page, cart, guest checkout with a Stripe test card, dark mode, and the admin area behind 2FA.
@@ -44,7 +48,7 @@ A complete online shop: a Go API with PostgreSQL, RabbitMQ and Stripe payments, 
 
 ## Run it locally
 
-There's no live demo, but it takes a few minutes to run. You need **Docker** and the **Stripe CLI**.
+To run your own copy, you need **Docker** and the **Stripe CLI**. It takes a few minutes.
 
 1. Clone the repo and create your settings file:
    ```bash
